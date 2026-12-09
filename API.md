@@ -69,7 +69,7 @@ Compositions d'équipes déclarées à la ligue. Champs utiles :
 | Champ | Description |
 |---|---|
 | `Numéro club` | Code club au format **avec tirets** (ex: `"03-750-030"`) — différent du format de `rencontres` (voir plus bas) |
-| `Catégorie`, `Equipe`, `Poule` | Pour rattacher à une équipe précise |
+| `Spécialité`, `Catégorie`, `Equipe`, `Poule` | Pour rattacher à une équipe précise. La spécialité (`"2"` pala gomme pleine, `"6"` Xare) est indispensable : un même club peut engager une équipe 1 de même série dans deux spécialités. `Poule` vaut `"0"` tant que les poules ne sont pas faites |
 | `Licence 1` … `Licence 10` | Numéros de licence des joueurs de l'équipe. ⚠️ Les clés réelles contiennent l'entité HTML `&nbsp;` non décodée (ex. la clé JSON est littéralement `"Licence&nbsp;1"`, pas `"Licence 1"`) |
 | `Responsable`, `Tél1. Resp.`, `Tél2. Resp.` | Contact de l'équipe — données personnelles, à ne pas republier sans réflexion |
 

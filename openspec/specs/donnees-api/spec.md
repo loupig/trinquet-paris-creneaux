@@ -110,3 +110,10 @@ Ce que le site retient d'une visite à l'autre (équipes suivies, filtres, état
 #### Scenario: Autre appareil
 - **WHEN** un visiteur qui suit deux équipes sur son téléphone ouvre le site sur un ordinateur
 - **THEN** l'ordinateur ne connaît pas ses équipes suivies
+
+### Requirement: Composition rattachée à sa spécialité
+La composition et le contact du responsable d'une équipe SHALL être retrouvés dans les engagements par sa spécialité, son club, sa série et son numéro d'équipe. Deux équipes d'un même club, de même série et de même numéro, mais de spécialités différentes, MUST garder chacune sa composition et son contact, sur toutes les pages qui les montrent.
+
+#### Scenario: Même club en pala et en Xare
+- **WHEN** l'équipe 1 d'un club est engagée en Série 1 de pala et en Série 1 de Xare, avec des joueurs différents
+- **THEN** chaque équipe montre ses propres joueurs, et ses boutons de contact joignent son propre responsable

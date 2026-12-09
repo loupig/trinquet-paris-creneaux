@@ -110,6 +110,9 @@
     --serie2-bg: #fef3e2;
     --serie2-text: #b45309;
     --serie2-border: #f6d9a8;
+    --serie3-bg: #f1ecfd;
+    --serie3-text: #6d28d9;
+    --serie3-border: #d9cdf7;
     --accent-bg: #eef1fb;
     --accent-border: #cdd6f7;
     --warn-bg: #fff3cd;
@@ -176,6 +179,9 @@
       --serie2-bg: #33240f;
       --serie2-text: #fbbf6a;
       --serie2-border: #57401c;
+      --serie3-bg: #241a3d;
+      --serie3-text: #c4b5fd;
+      --serie3-border: #3b2d63;
       --accent-bg: #1c2440;
       --accent-border: #34407a;
       --warn-bg: #2e2610;
@@ -235,6 +241,9 @@
     --serie2-bg: #33240f;
     --serie2-text: #fbbf6a;
     --serie2-border: #57401c;
+    --serie3-bg: #241a3d;
+    --serie3-text: #c4b5fd;
+    --serie3-border: #3b2d63;
     --accent-bg: #1c2440;
     --accent-border: #34407a;
     --warn-bg: #2e2610;
@@ -604,6 +613,7 @@
   .filter-chip.active { color: var(--accent); background: var(--accent-bg); border-color: var(--accent-border); }
   .filter-chip.serie-1.active { color: var(--serie1-text); background: var(--serie1-bg); border-color: var(--serie1-border); }
   .filter-chip.serie-2.active { color: var(--serie2-text); background: var(--serie2-bg); border-color: var(--serie2-border); }
+  .filter-chip.serie-3.active { color: var(--serie3-text); background: var(--serie3-bg); border-color: var(--serie3-border); }
 
   .badge {
     font-size: 12px;
@@ -614,6 +624,7 @@
   }
   .badge.serie-1 { color: var(--serie1-text); background: var(--serie1-bg); border-color: var(--serie1-border); }
   .badge.serie-2 { color: var(--serie2-text); background: var(--serie2-bg); border-color: var(--serie2-border); }
+  .badge.serie-3 { color: var(--serie3-text); background: var(--serie3-bg); border-color: var(--serie3-border); }
 
   /* --- Une poule --- */
   .poule-card {
@@ -1162,6 +1173,7 @@
     <div class="filter-group" id="filterSeries" data-recap-vide="aucune série">
       <button type="button" class="filter-chip serie-1" data-serie="1">Série 1</button>
       <button type="button" class="filter-chip serie-2" data-serie="2">Série 2</button>
+      <button type="button" class="filter-chip serie-3" data-serie="3" hidden>Série 3</button>
     </div>
     <div class="filter-subtitle">Découpage</div>
     <div class="filter-group" id="filterDecoupage" data-recap-choix>
@@ -1178,7 +1190,7 @@
   <footer>
     <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème / suggestion</a></p>
     <p>Développé par <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a></p>
-    <p>Version 2026.11.23.2</p>
+    <p>Version 2026.12.09</p>
   </footer>
 </main>
 
@@ -1207,11 +1219,11 @@
   var FILTER_CACHE_KEY = "lidfpb_classement_filters_v1";
   var CACHE_TTL_MS = 5 * 60 * 1000;
 
-  var SERIE_LABELS = { "1": "Série 1", "2": "Série 2" };
+  var SERIE_LABELS = { "1": "Série 1", "2": "Série 2", "3": "Série 3" };
 
   // La spécialité est le niveau au-dessus de la catégorie, que la ligue nomme
   // aussi "série" : Catégorie 1 = Série 1, c'est le même champ.
-  var SPEC_LABELS = { "2": "Trinquet / P.G Pleine Masculin" };
+  var SPEC_LABELS = { "2": "Trinquet / P.G Pleine Masculin", "6": "Xare" };
 
   var filterState = { specs: {}, series: { "1": true, "2": true }, mode: "poule" };
 
@@ -1420,7 +1432,7 @@
   }
 
   // La composition déclarée à la ligue de chaque équipe, comme sur Mes
-  // équipes : une fonction qui, pour un club (code des rencontres,
+  // équipes : une fonction qui, pour une spécialité, un club (code des rencontres,
   // "3750030"), une catégorie et un numéro d'équipe, rend la liste des noms,
   // ou null. Seules les licences des engagements sont lues : ni le
   // responsable ni son téléphone.
@@ -1438,13 +1450,13 @@
     });
     var parEquipe = {};
     (engagements || []).forEach(function (e) {
-      var cle = [String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
+      var cle = [String(e["Spécialité"] || "").trim(), String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
       var licences = LICENCE_COLUMNS.map(function (col) { return normalizeLicence(e[col]); }).filter(Boolean);
       if (licences.length) parEquipe[cle] = licences;   // une ligne vide n'efface pas une composition
     });
-    return function (club, categorie, equipe) {
+    return function (spec, club, categorie, equipe) {
       var numero = numeroClub[String(club || "").trim()];
-      var licences = numero && parEquipe[[numero, String(categorie || "").trim(), String(equipe || "").trim()].join("|")];
+      var licences = numero && parEquipe[[String(spec || "").trim(), numero, String(categorie || "").trim(), String(equipe || "").trim()].join("|")];
       var liste = (licences || []).map(function (l) { return noms[l]; }).filter(Boolean);
       return liste.length ? liste : null;
     };
@@ -1750,7 +1762,7 @@
     // Les joueurs de l'équipe, tels que déclarés à la ligue, en premier :
     // c'est ce qu'on vient chercher en touchant la ligne.
     if (lastData && lastData.joueurs) {
-      var noms = lastData.joueurs(team.clubCode, team.cat, team.numero);
+      var noms = lastData.joueurs(team.spec, team.clubCode, team.cat, team.numero);
       var joueurs = el("div", { class: "rank-joueurs" + (noms ? "" : " inconnus") });
       joueurs.innerHTML = SVG_JOUEURS;
       joueurs.appendChild(el("span", { text: noms ? noms.join(", ") : "Composition non déclarée à la ligue" }));
@@ -1836,6 +1848,20 @@
     });
 
     return carte;
+  }
+
+  // Les pastilles de série, d'après les séries présentes dans les données
+  // (spec etat-championnats) : une série absente est cachée, une série qui
+  // apparaît pour la première fois démarre active.
+  function majPastillesSeries(presentes) {
+    document.querySelectorAll("#filterSeries .filter-chip").forEach(function (chip) {
+      var serie = chip.getAttribute("data-serie");
+      chip.hidden = !presentes[serie];
+      if (presentes[serie] && !Object.prototype.hasOwnProperty.call(filterState.series, serie)) {
+        filterState.series[serie] = true;
+        chip.classList.add("active");
+      }
+    });
   }
 
   // Les valeurs possibles dépendent des données reçues : les pastilles sont
@@ -3073,6 +3099,9 @@
       lastData = { rencontres: data.rencontres, clubMap: clubMap, joueurs: data.joueurs };
       cheminCache = {};
       lastTeams = buildStandings(avecSimulation(data.rencontres), clubMap);
+      var seriesPresentes = {};
+      lastTeams.forEach(function (t) { seriesPresentes[t.cat] = true; });
+      majPastillesSeries(seriesPresentes);
       renderSpecChips(lastTeams);
       renderResults(lastTeams);
     }

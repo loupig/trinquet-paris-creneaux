@@ -127,6 +127,9 @@
     --serie2-bg: #fef3e2;
     --serie2-text: #b45309;
     --serie2-border: #f6d9a8;
+    --serie3-bg: #f1ecfd;
+    --serie3-text: #6d28d9;
+    --serie3-border: #d9cdf7;
     --accent-bg: #eef1fb;
     --accent-border: #cdd6f7;
     --warn-bg: #fff3cd;
@@ -179,6 +182,9 @@
       --serie2-bg: #33240f;
       --serie2-text: #fbbf6a;
       --serie2-border: #57401c;
+      --serie3-bg: #241a3d;
+      --serie3-text: #c4b5fd;
+      --serie3-border: #3b2d63;
       --accent-bg: #1c2440;
       --accent-border: #34407a;
       --warn-bg: #2e2610;
@@ -227,6 +233,9 @@
     --serie2-bg: #33240f;
     --serie2-text: #fbbf6a;
     --serie2-border: #57401c;
+    --serie3-bg: #241a3d;
+    --serie3-text: #c4b5fd;
+    --serie3-border: #3b2d63;
     --accent-bg: #1c2440;
     --accent-border: #34407a;
     --warn-bg: #2e2610;
@@ -602,6 +611,7 @@
   .match-item:last-child { border-bottom: none; }
   .match-item.serie-1 { border-left-color: var(--serie1-text); background: color-mix(in srgb, var(--serie1-text) 6%, var(--card-bg)); }
   .match-item.serie-2 { border-left-color: var(--serie2-text); background: color-mix(in srgb, var(--serie2-text) 6%, var(--card-bg)); }
+  .match-item.serie-3 { border-left-color: var(--serie3-text); background: color-mix(in srgb, var(--serie3-text) 6%, var(--card-bg)); }
   .match-item.ouverte { background: var(--accent-bg); }
   .match-row {
     display: flex;
@@ -685,6 +695,7 @@
   .mes-item + .mes-item { border-top: 1px solid var(--border); }
   .mes-item.serie-1 { border-left-color: var(--serie1-text); background: color-mix(in srgb, var(--serie1-text) 6%, var(--card-bg)); }
   .mes-item.serie-2 { border-left-color: var(--serie2-text); background: color-mix(in srgb, var(--serie2-text) 6%, var(--card-bg)); }
+  .mes-item.serie-3 { border-left-color: var(--serie3-text); background: color-mix(in srgb, var(--serie3-text) 6%, var(--card-bg)); }
   .mes-item.ouverte { background: var(--accent-bg); }
   .mes-row {
     display: flex;
@@ -807,6 +818,7 @@
   .progress.mini { height: 5px; margin: 5px 0 0 12px; }
   .progress i.serie-1 { background: var(--serie1-text); }
   .progress i.serie-2 { background: var(--serie2-text); }
+  .progress i.serie-3 { background: var(--serie3-text); }
   .split { margin-top: 10px; }
   .split-spec {
     font-size: 12px;
@@ -915,7 +927,7 @@
 
   <footer>
     <p><a href="decouvrir.html">Présenter le site à un joueur</a></p>
-    <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème</a> · <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a> · Version 2026.11.23.2</p>
+    <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème</a> · <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a> · Version 2026.12.09</p>
   </footer>
 </main>
 
@@ -938,13 +950,13 @@
   var API_BASE = "https://script.google.com/macros/s/AKfycbw1s6iOk3L6yHAoFPtXvrZvyIhNHl-2nz5Q6BNDPmTuVAkXfo9nuYivvfyb-KJDtzr_/exec";
   var CACHE_TTL_MS = 5 * 60 * 1000;
 
-  var SERIE_LABELS = { "1": "Série 1", "2": "Série 2" };
+  var SERIE_LABELS = { "1": "Série 1", "2": "Série 2", "3": "Série 3" };
 
   // Dans les données de la ligue, "Catégorie" et "Série" sont le même champ :
   // Catégorie 1 = Série 1. La Spécialité est le niveau au-dessus — une seule
   // aujourd'hui, mais le calendrier peut en accueillir d'autres, d'où la
   // ventilation à deux niveaux.
-  var SPEC_LABELS = { "2": "Trinquet / P.G Pleine Masculin" };
+  var SPEC_LABELS = { "2": "Trinquet / P.G Pleine Masculin", "6": "Xare" };
 
   var PHASE_LABELS = {
     "1": "Poules", "2": "Barrage", "3": "Barrage 1er tour", "4": "Barrage 2e tour",
@@ -1098,6 +1110,10 @@
         rencontres: masquerFinalesPrematurees(rencontres),
         clubs: results[1].data,
         joueurs: compo.incomplet ? null : compositions(results[1].data, compo.engagements, compo.licencies),
+        // Les équipes inscrites ne dépendent que des engagements : sans eux,
+        // null, pour reprendre ceux du cache plutôt que de les croire absentes.
+        engagements: compo.sansEngagements ? null : compo.engagements,
+        inscrites: compo.sansEngagements ? null : equipesInscrites(rencontres, results[1].data, compo.engagements),
         joueursIncomplets: compo.incomplet,
         tailleCompo: compo.engagements.length + "/" + compo.licencies.length,
         fetchedAt: Date.now(),
@@ -1133,8 +1149,38 @@
     return String(Number.parseInt(s, 10));
   }
 
+  // Les équipes d'un championnat dont les engagements sont en cours (spec
+  // etat-championnats) : engagées, sans aucune partie publiée dans leur
+  // championnat. Même règle que buildTeams sur la page Équipes. Un club que la
+  // table clubs ne connaît pas est écarté, faute de savoir l'écrire.
+  function equipesInscrites(rencontres, clubs, engagements) {
+    var avecParties = {};
+    rencontres.forEach(function (row) {
+      avecParties[String(row["Spécialité"] || "").trim() + "|" + String(row["Catégorie"] || "").trim()] = true;
+    });
+    var codeDuNumero = {};
+    (clubs || []).forEach(function (c) {
+      var numero = String(c["Numéro club"] || "").trim();
+      if (c["comité"] && c["club"] && numero) {
+        codeDuNumero[numero] = String(c["Ligue"] || "3") + String(c["comité"]).padStart(3, "0") + String(c["club"]).padStart(3, "0");
+      }
+    });
+    var vues = {};
+    return (engagements || []).map(function (e) {
+      var spec = String(e["Spécialité"] || "").trim();
+      var cat = String(e["Catégorie"] || "").trim();
+      var numero = String(e["Equipe"] || "").trim();
+      var club = codeDuNumero[String(e["Numéro club"] || "").trim()];
+      if (!club || !numero || !SERIE_LABELS.hasOwnProperty(cat) || avecParties[spec + "|" + cat]) return null;
+      var cle = cleEquipe(spec, cat, club, numero);
+      if (vues[cle]) return null;
+      vues[cle] = true;
+      return { spec: spec, cat: cat, clubCode: club, numero: numero };
+    }).filter(Boolean);
+  }
+
   // La composition déclarée à la ligue de chaque équipe, comme sur Mes
-  // équipes : une fonction qui, pour un club (code des rencontres,
+  // équipes : une fonction qui, pour une spécialité, un club (code des rencontres,
   // "3750030"), une catégorie et un numéro d'équipe, rend la liste des noms,
   // ou null. Seules les licences des engagements sont lues : ni le
   // responsable ni son téléphone.
@@ -1152,13 +1198,13 @@
     });
     var parEquipe = {};
     (engagements || []).forEach(function (e) {
-      var cle = [String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
+      var cle = [String(e["Spécialité"] || "").trim(), String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
       var licences = LICENCE_COLUMNS.map(function (col) { return normalizeLicence(e[col]); }).filter(Boolean);
       if (licences.length) parEquipe[cle] = licences;   // une ligne vide n'efface pas une composition
     });
-    return function (club, categorie, equipe) {
+    return function (spec, club, categorie, equipe) {
       var numero = numeroClub[String(club || "").trim()];
-      var licences = numero && parEquipe[[numero, String(categorie || "").trim(), String(equipe || "").trim()].join("|")];
+      var licences = numero && parEquipe[[String(spec || "").trim(), numero, String(categorie || "").trim(), String(equipe || "").trim()].join("|")];
       var liste = (licences || []).map(function (l) { return noms[l]; }).filter(Boolean);
       return liste.length ? liste : null;
     };
@@ -1168,12 +1214,16 @@
   // s'afficher sans les noms, et le signale pour qu'un cache incomplet soit
   // complété par le réseau.
   function chargerCompositions(source) {
-    var manque = false;
+    var manque = false, sansEngagements = false;
     function table(nom) {
-      return source(buildUrl(nom, {})).catch(function () { manque = true; return { data: [] }; });
+      return source(buildUrl(nom, {})).catch(function () {
+        manque = true;
+        if (nom === "engagements") sansEngagements = true;
+        return { data: [] };
+      });
     }
     return Promise.all([table("engagements"), table("licencies")]).then(function (r) {
-      return { engagements: r[0].data, licencies: r[1].data, incomplet: manque };
+      return { engagements: r[0].data, licencies: r[1].data, incomplet: manque, sansEngagements: sansEngagements };
     });
   }
 
@@ -1633,10 +1683,20 @@
   // Pour chaque équipe suivie encore présente dans les données : sa prochaine
   // partie (même au-delà de dimanche) et son rang de poule, comme sur la page
   // Classement. Une équipe disparue des données est ignorée sans bruit.
-  function suiviMesEquipes(cles, aVenir, standings, clubMap) {
+  function suiviMesEquipes(cles, aVenir, standings, clubMap, inscrites) {
     var rangs = rangsParPoule(standings);
     return cles.map(function (cle) {
       var t = standings.filter(function (s) { return cleEquipe(s.spec, s.cat, s.clubCode, s.numero) === cle; })[0];
+      // Inscrite à un championnat qui n'a pas commencé : ni rang ni partie.
+      var i = t ? null : (inscrites || []).filter(function (s) { return cleEquipe(s.spec, s.cat, s.clubCode, s.numero) === cle; })[0];
+      if (i) {
+        return {
+          cle: cle, spec: i.spec, cat: i.cat, serieLabel: SERIE_LABELS[i.cat],
+          court: clubCourt(clubMap, i.clubCode, i.numero),
+          rang: null, rangNum: null, clubCode: i.clubCode, numero: i.numero,
+          prochaine: null, adversaire: null, inscrite: true
+        };
+      }
       if (!t) return null;
       var r = rangs[teamKey(t.spec, t.cat, t.poule, t.clubCode, t.numero)];
       var prochaine = aVenir.filter(function (m) { return joueDans(m, cle); })[0] || null;
@@ -1647,7 +1707,7 @@
                              : clubCourt(clubMap, prochaine.clubRec, prochaine.equipRec);
       }
       return {
-        cle: cle, cat: t.cat, serieLabel: t.serieLabel,
+        cle: cle, spec: t.spec, cat: t.cat, serieLabel: t.serieLabel,
         court: clubCourt(clubMap, t.clubCode, t.numero),
         rang: r && r.rang ? (rangEnClair(r.rang) + " sur " + r.taille + ", poule " + t.poule) : null,
         rangNum: r && r.rang ? r.rang : null,
@@ -1818,8 +1878,8 @@
   // l'équipe affichée : ici, une ligne par équipe, à la façon du Classement
   // et de Parties. Au toucher, le rang en clair, la prochaine partie avec
   // son adversaire, les joueurs et le lien vers la page de l'équipe.
-  function buildMesEquipes(mes, aVenir, standings, clubMap, joueurs) {
-    var suivis = suiviMesEquipes(mes, aVenir, standings, clubMap);
+  function buildMesEquipes(mes, aVenir, standings, clubMap, joueurs, inscrites) {
+    var suivis = suiviMesEquipes(mes, aVenir, standings, clubMap, inscrites);
     if (!suivis.length) {
       var invite = buildTile("equipe.html", "Mes équipes", "Suivre une équipe →");
       invite.body.appendChild(el("p", { class: "tile-note", text: "Choisissez votre équipe et touchez « ☆ Suivre » : sa prochaine partie et son rang s'afficheront ici." }));
@@ -1838,24 +1898,30 @@
       var prochaine = s.prochaine ? quand + " contre " + s.adversaire : "plus de partie programmée";
       var row = el("button", {
         type: "button", class: "mes-row" + (s.rangNum ? (PODIUM[s.rangNum] || "") : ""),
-        "aria-label": [s.court, s.serieLabel, s.rang || "pas encore classée", prochaine].join(", ")
+        "aria-label": s.inscrite ? [s.court, s.serieLabel, "inscrite, calendrier pas encore publié"].join(", ")
+                                 : [s.court, s.serieLabel, s.rang || "pas encore classée", prochaine].join(", ")
       });
       row.appendChild(el("span", { class: "rank-pos", text: s.rangNum ? String(s.rangNum) : "–" }));
       row.appendChild(el("span", { class: "mes-nom", text: s.court }));
-      row.appendChild(el("span", { class: "mes-quand", text: s.prochaine ? quand : "plus de partie" }));
+      row.appendChild(el("span", { class: "mes-quand", text: s.inscrite ? "calendrier à venir" : (s.prochaine ? quand : "plus de partie") }));
 
       // Au toucher : rang, série et adversaire en clair, puis les joueurs
       // déclarés à la ligue, comme au Classement, et la page de l'équipe.
       var plus = el("div", { class: "mes-plus" });
       var info = el("div", { class: "mes-info" });
-      info.appendChild(el("strong", { text: s.rang || "pas encore classée" }));
-      info.appendChild(document.createTextNode(" · " + s.serieLabel + " · " + (s.prochaine ? "prochaine partie " + prochaine : prochaine)));
+      if (s.inscrite) {
+        info.appendChild(el("strong", { text: "Inscrite, calendrier pas encore publié" }));
+        info.appendChild(document.createTextNode(" · " + s.serieLabel));
+      } else {
+        info.appendChild(el("strong", { text: s.rang || "pas encore classée" }));
+        info.appendChild(document.createTextNode(" · " + s.serieLabel + " · " + (s.prochaine ? "prochaine partie " + prochaine : prochaine)));
+      }
       plus.appendChild(info);
       // Compositions non chargées (joueurs à null) : pas de ligne, plutôt que
       // d'annoncer « non déclarée » une équipe qui a peut-être déclaré ses
       // joueurs. « Non déclarée » reste pour une équipe absente des engagements.
       if (joueurs) {
-        var noms = joueurs(s.clubCode, s.cat, s.numero);
+        var noms = joueurs(s.spec, s.clubCode, s.cat, s.numero);
         var ligne = el("div", { class: "rank-joueurs" + (noms ? "" : " inconnus") });
         ligne.innerHTML = SVG_JOUEURS;
         ligne.appendChild(el("span", { text: noms ? noms.join(", ") : "Composition non déclarée à la ligue" }));
@@ -1916,7 +1982,7 @@
       var href = lienEquipe(m.spec, m.cat, cote[1], cote[2]);
       ligne.appendChild(href ? el("a", { class: "lien-equipe", href: href, text: cote[0] }) : document.createTextNode(cote[0]));
       if (!clubFictif(cote[1])) {
-        var noms = joueurs ? joueurs(cote[1], m.cat, cote[2]) : null;
+        var noms = joueurs ? joueurs(m.spec, cote[1], m.cat, cote[2]) : null;
         ligne.appendChild(el("span", { class: "roster-noms", text: " : " + (noms ? noms.join(", ") : "composition non disponible") }));
       }
       detail.appendChild(ligne);
@@ -2223,7 +2289,8 @@
   function couleursPage() {
     var st = getComputedStyle(document.documentElement), c = {};
     ["bg", "card-bg", "text", "muted", "border", "accent", "accent-bg", "accent-border",
-     "serie1-text", "serie1-bg", "serie1-border", "serie2-text", "serie2-bg", "serie2-border"].forEach(function (k) {
+     "serie1-text", "serie1-bg", "serie1-border", "serie2-text", "serie2-bg", "serie2-border",
+     "serie3-text", "serie3-bg", "serie3-border"].forEach(function (k) {
       c[k] = st.getPropertyValue("--" + k).trim();
     });
     return c;
@@ -2293,7 +2360,7 @@
           ctx.fillText(l.heure, x, milieu);
           x += IMG_COL_HEURE;
         }
-        var cat = l.cat === "2" ? "serie2" : "serie1";
+        var cat = l.cat === "2" || l.cat === "3" ? "serie" + l.cat : "serie1";
         var wSerie = pastille(ctx, W - M, milieu, l.serie, 26, c[cat + "-bg"], c[cat + "-text"], c[cat + "-border"], true);
         // Les équipes rétrécissent jusqu'à 26 px pour tenir, puis se tronquent.
         var max = W - M - wSerie - 24 - x, taille = 36, ESPACE = 14;
@@ -2421,7 +2488,7 @@
     box.appendChild(colSaison);
 
     // --- Mes équipes ---
-    colMes.appendChild(buildMesEquipes(mes, aVenir, standings, clubMap, data.joueurs));
+    colMes.appendChild(buildMesEquipes(mes, aVenir, standings, clubMap, data.joueurs, data.inscrites));
 
     // --- La semaine : résultats et parties d'ici dimanche ---
     var resultats = derniersResultats(data.rencontres, clubMap, today);
@@ -2546,7 +2613,7 @@
       rendu = true;
       signatureRendue = signature(data);
       sansJoueurs = data.joueursIncomplets;
-      if (!sansJoueurs) compoCache = { joueurs: data.joueurs, taille: data.tailleCompo };
+      if (!sansJoueurs) compoCache = { joueurs: data.joueurs, taille: data.tailleCompo, engagements: data.engagements };
     }).catch(function () {
       // Cache incomplet : il n'y a rien à afficher avant la réponse réseau.
     }).then(function () {
@@ -2565,6 +2632,10 @@
           data.joueurs = compoCache.joueurs;
           data.tailleCompo = compoCache.taille;
           data.joueursIncomplets = false;
+        }
+        // Engagements en échec : ceux du cache, rapportés aux parties fraîches.
+        if (data.inscrites === null && compoCache && compoCache.engagements) {
+          data.inscrites = equipesInscrites(data.rencontres, data.clubs, compoCache.engagements);
         }
         if (!rendu || signature(data) !== signatureRendue) afficher(data);
         else lastSyncText.textContent = formatSync(data.lastSync) || "information indisponible";

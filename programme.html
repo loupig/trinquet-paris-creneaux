@@ -110,6 +110,9 @@
     --serie2-bg: #fef3e2;
     --serie2-text: #b45309;
     --serie2-border: #f6d9a8;
+    --serie3-bg: #f1ecfd;
+    --serie3-text: #6d28d9;
+    --serie3-border: #d9cdf7;
     --accent-bg: #eef1fb;
     /* Teintes des poules, celles du Classement (linge basque : bordeaux, bleu
        marine, vert sapin, ocre), pour la pastille « P1 » d'une partie. */
@@ -158,6 +161,9 @@
       --serie2-bg: #33240f;
       --serie2-text: #fbbf6a;
       --serie2-border: #57401c;
+      --serie3-bg: #241a3d;
+      --serie3-text: #c4b5fd;
+      --serie3-border: #3b2d63;
       --accent-bg: #1c2440;
       --poule1-text: #f4a3b1;
       --poule1-bg: #3a1820;
@@ -202,6 +208,9 @@
     --serie2-bg: #33240f;
     --serie2-text: #fbbf6a;
     --serie2-border: #57401c;
+    --serie3-bg: #241a3d;
+    --serie3-text: #c4b5fd;
+    --serie3-border: #3b2d63;
     --accent-bg: #1c2440;
     --poule1-text: #f4a3b1;
     --poule1-bg: #3a1820;
@@ -551,6 +560,7 @@
   }
   .filter-chip.active.serie-1 { color: var(--serie1-text); background: var(--serie1-bg); border-color: var(--serie1-border); }
   .filter-chip.active.serie-2 { color: var(--serie2-text); background: var(--serie2-bg); border-color: var(--serie2-border); }
+  .filter-chip.active.serie-3 { color: var(--serie3-text); background: var(--serie3-bg); border-color: var(--serie3-border); }
   .filter-chip.active { color: var(--accent); background: var(--accent-bg); border-color: var(--accent-border); }
 
   .filter-subtitle {
@@ -587,6 +597,7 @@
   .match-item:last-child { border-bottom: none; }
   .match-item.serie-1 { border-left-color: var(--serie1-text); background: color-mix(in srgb, var(--serie1-text) 6%, var(--card-bg)); }
   .match-item.serie-2 { border-left-color: var(--serie2-text); background: color-mix(in srgb, var(--serie2-text) 6%, var(--card-bg)); }
+  .match-item.serie-3 { border-left-color: var(--serie3-text); background: color-mix(in srgb, var(--serie3-text) 6%, var(--card-bg)); }
   /* Une partie, une ligne : heure, pastille de poule, équipes en noms
      courts, score, chevron. La série est la couleur de la ligne ; joueurs,
      série, poule et lieu sont au détail. Un bouton, remis à plat. */
@@ -664,6 +675,7 @@
   .serie-cle i { width: 4px; height: 14px; border-radius: 2px; }
   .serie-cle.serie-1 i { background: var(--serie1-text); }
   .serie-cle.serie-2 i { background: var(--serie2-text); }
+  .serie-cle.serie-3 i { background: var(--serie3-text); }
   .poules-cle .poule-tag { margin-right: 4px; }
 
   .match-detail {
@@ -839,6 +851,7 @@
     <div class="filter-group" id="filterSeries" data-recap-vide="aucune série">
       <button type="button" class="filter-chip serie-1" data-serie="1">Série 1</button>
       <button type="button" class="filter-chip serie-2" data-serie="2">Série 2</button>
+      <button type="button" class="filter-chip serie-3" data-serie="3" hidden>Série 3</button>
     </div>
     <div class="filter-subtitle">Lieu</div>
     <div class="filter-group" id="filterLieux" data-recap-vide="aucun lieu"></div>
@@ -859,7 +872,7 @@
     <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème / suggestion</a></p>
     <p>Développé par <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a></p>
     <p class="pied-orga" id="piedOrga"><a href="programme.html?orga">Mode organisateur</a></p>
-    <p>Version 2026.11.23.4</p>
+    <p>Version 2026.12.09</p>
   </footer>
 </main>
 
@@ -892,14 +905,14 @@
   var SHARED_FILTER_KEY = "lidfpb_parties_filters_v1";
   var CACHE_TTL_MS = 5 * 60 * 1000;
 
-  var SERIE_LABELS = { "1": "Série 1", "2": "Série 2" };
+  var SERIE_LABELS = { "1": "Série 1", "2": "Série 2", "3": "Série 3" };
 
   // L'API ne renvoie que les codes de compétition et de spécialité ; les
   // libellés lisibles viennent des listes déroulantes du site de la ligue
   // (rencontres.php). Un code inconnu est simplement omis du message plutôt
   // qu'affiché en clair : mieux vaut une phrase plus courte qu'un numéro.
   var COMPET_LABELS = { "20270301": "Championnat 2026-2027" };
-  var SPEC_LABELS = { "2": "Trinquet / P.G Pleine Masculin" };
+  var SPEC_LABELS = { "2": "Trinquet / P.G Pleine Masculin", "6": "Xare" };
 
   var PHASE_LABELS = {
     "1": "Poules",
@@ -1284,12 +1297,12 @@
   var NBSP_ENTITY = String.fromCharCode(38, 110, 98, 115, 112, 59);
   var LICENCE_COLUMNS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return "Licence" + NBSP_ENTITY + n; });
 
-  // Clé : "NuméroClub|Catégorie|Equipe" -> composition (licences) + contact
+  // Clé : "Spécialité|NuméroClub|Catégorie|Equipe" -> composition (licences) + contact
   // du responsable déclarés à la ligue pour cette équipe.
   function buildEngagementsIndex(engagementsData) {
     var index = {};
     (engagementsData || []).forEach(function (e) {
-      var key = [String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
+      var key = [String(e["Spécialité"] || "").trim(), String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
       var licences = LICENCE_COLUMNS
         .map(function (col) { return normalizeLicence(e[col]); })
         .filter(function (v) { return v; });
@@ -1302,10 +1315,10 @@
     return index;
   }
 
-  function getRoster(engagementsIndex, licenceMap, numeroClubMap, clubCode, categorie, equipe) {
+  function getRoster(engagementsIndex, licenceMap, numeroClubMap, spec, clubCode, categorie, equipe) {
     var numeroClub = numeroClubMap[clubCode];
     if (!numeroClub) return null;
-    var key = [numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|");
+    var key = [String(spec || "").trim(), numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|");
     var entry = engagementsIndex[key];
     if (!entry || !entry.licences.length) return null;
     return entry.licences
@@ -1313,10 +1326,10 @@
       .filter(function (nom) { return !!nom; });
   }
 
-  function getContact(engagementsIndex, numeroClubMap, clubCode, categorie, equipe) {
+  function getContact(engagementsIndex, numeroClubMap, spec, clubCode, categorie, equipe) {
     var numeroClub = numeroClubMap[clubCode];
     if (!numeroClub) return null;
-    var key = [numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|");
+    var key = [String(spec || "").trim(), numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|");
     var entry = engagementsIndex[key];
     if (!entry || !entry.tel) return null;
     return { responsable: entry.responsable, tel: entry.tel };
@@ -1377,15 +1390,15 @@
         officielRec: clubLabelOfficiel(clubMap, row.club_rec, row.equip_rec),
         officielVis: clubLabelOfficiel(clubMap, row.club_vis, row.equip_vis),
         poule: poule,
-        rosterRec: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, row.club_rec, catRaw, row.equip_rec),
-        rosterVis: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, row.club_vis, catRaw, row.equip_vis),
+        rosterRec: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, specRaw, row.club_rec, catRaw, row.equip_rec),
+        rosterVis: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, specRaw, row.club_vis, catRaw, row.equip_vis),
         clubRec: String(row.club_rec || "").trim(),
         clubVis: String(row.club_vis || "").trim(),
         equipRec: String(row.equip_rec || "").trim(),
         equipVis: String(row.equip_vis || "").trim(),
         competRaw: competRaw,
-        contactRec: getContact(joinCtx.engagementsIndex, joinCtx.numeroClubMap, row.club_rec, catRaw, row.equip_rec),
-        contactVis: getContact(joinCtx.engagementsIndex, joinCtx.numeroClubMap, row.club_vis, catRaw, row.equip_vis),
+        contactRec: getContact(joinCtx.engagementsIndex, joinCtx.numeroClubMap, specRaw, row.club_rec, catRaw, row.equip_rec),
+        contactVis: getContact(joinCtx.engagementsIndex, joinCtx.numeroClubMap, specRaw, row.club_vis, catRaw, row.equip_vis),
         lieu: String(row.lieu_renc || "").trim() || LIEU_INCONNU,
         phaseRaw: phaseRaw || "?",
         meta: meta,
@@ -1790,8 +1803,22 @@
     return legende;
   }
 
+  // Les pastilles de série, d'après les séries présentes dans les données
+  // (spec etat-championnats) : une série absente est cachée, une série qui
+  // apparaît pour la première fois démarre active.
+  function majPastillesSeries(presentes) {
+    document.querySelectorAll("#filterSeries .filter-chip").forEach(function (chip) {
+      var serie = chip.getAttribute("data-serie");
+      chip.hidden = !presentes[serie];
+      if (presentes[serie] && !Object.prototype.hasOwnProperty.call(filterState.series, serie)) {
+        filterState.series[serie] = true;
+        chip.classList.add("active");
+      }
+    });
+  }
+
   // (Re)construit les chips d'un filtre dont les valeurs possibles dépendent
-  // des données reçues (lieu, phase) — contrairement aux chips Série, fixes.
+  // des données reçues (lieu, phase).
   // Une valeur jamais vue dans stateObj est considérée active par défaut.
   function renderDynamicChipGroup(containerId, values, stateObj) {
     var container = document.getElementById(containerId);
@@ -1927,6 +1954,9 @@
       // les chips sont reconstruites à partir de l'ensemble complet des
       // rencontres (non filtré), pour ne jamais perdre une valeur en cours
       // de route ; l'état actif de chaque valeur est conservé via filterState.
+      var seriesPresentes = {};
+      matches.forEach(function (m) { seriesPresentes[m.serie] = true; });
+      majPastillesSeries(seriesPresentes);
       renderDynamicChipGroup("filterSpecs", distinctSpecialites(matches), filterState.specs);
       renderDynamicChipGroup("filterLieux", distinctLieux(matches), filterState.lieux);
       renderDynamicChipGroup("filterPhases", distinctPhases(matches), filterState.phases);

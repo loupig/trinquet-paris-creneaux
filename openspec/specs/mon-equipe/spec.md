@@ -7,7 +7,7 @@ Donner à chaque équipe engagée une page qui réunit tout ce qui la concerne :
 ## Requirements
 
 ### Requirement: Équipe affichée
-La page SHALL porter sur l'équipe désignée dans l'adresse de la page. Sans équipe dans l'adresse, la page MUST montrer la liste de toutes les équipes (spec `liste-equipes`), et non la dernière équipe consultée ni une équipe suivie. Une équipe désignée qui n'existe pas dans les rencontres publiées est traitée comme absente : la page montre la liste, sans message d'erreur.
+La page SHALL porter sur l'équipe désignée dans l'adresse de la page. Sans équipe dans l'adresse, la page MUST montrer la liste de toutes les équipes (spec `liste-equipes`), et non la dernière équipe consultée ni une équipe suivie. Une équipe désignée qui n'existe ni dans les rencontres publiées ni dans les engagements est traitée comme absente : la page montre la liste, sans message d'erreur.
 
 #### Scenario: Lien partagé
 - **WHEN** un visiteur ouvre un lien de la page qui désigne une équipe
@@ -26,8 +26,23 @@ La page SHALL porter sur l'équipe désignée dans l'adresse de la page. Sans é
 - **THEN** la page montre la liste de toutes les équipes, sans pastilles
 
 #### Scenario: Équipe introuvable
-- **WHEN** l'adresse désigne une équipe absente des rencontres publiées
+- **WHEN** l'adresse désigne une équipe absente des rencontres publiées et des engagements
 - **THEN** la page montre la liste de toutes les équipes, sans message d'erreur
+
+#### Scenario: Équipe seulement engagée
+- **WHEN** l'adresse désigne une équipe engagée en Série 3, sans partie publiée
+- **THEN** la page montre cette équipe
+
+### Requirement: Équipe sans partie publiée
+La page d'une équipe engagée sans aucune partie publiée SHALL montrer son en-tête (nom, série, spécialité quand les données en comptent plus d'une), le bouton « Suivre », sa composition (« Composition de l'équipe ») et le contact de son responsable (« Contact du responsable de l'équipe »), puis « Calendrier pas encore publié par la ligue. » à la place de la prochaine partie, du bilan, du rang, de l'objectif de qualification, du reste à jouer et de la liste des parties. Elle MUST NOT proposer « Prévenir l'équipe », faute de partie à annoncer.
+
+#### Scenario: Équipe de Série 3 avant le calendrier
+- **WHEN** un visiteur ouvre la page d'une équipe engagée en Série 3, sans partie publiée
+- **THEN** il voit son nom, « Série 3 », « Suivre », ses joueurs et « Calendrier pas encore publié par la ligue. », sans bilan, sans rang et sans « Prévenir l'équipe »
+
+#### Scenario: Calendrier publié
+- **WHEN** la ligue publie les parties de cette équipe
+- **THEN** la page montre sa prochaine partie et ses parties, comme pour toute équipe
 
 ### Requirement: Prochaine partie
 La page SHALL mettre en avant la prochaine partie à venir de l'équipe, toutes phases confondues : jour, heure, adversaire et lieu. Quand cette partie n'a pas de score et se joue au Trinquet Paris, elle MUST porter le bouton « Chercher une date de report », qui mène à la page de report de cette partie. Elle porte aussi le bouton « Compter cette partie », qui ouvre le compteur de points avec les deux équipes déjà nommées, l'équipe qui reçoit en premier, en 40 points, et la série avec la poule ou la phase. Une équipe sans partie à venir est indiquée « plus de partie programmée ».

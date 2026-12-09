@@ -110,6 +110,9 @@
     --serie2-bg: #fef3e2;
     --serie2-text: #b45309;
     --serie2-border: #f6d9a8;
+    --serie3-bg: #f1ecfd;
+    --serie3-text: #6d28d9;
+    --serie3-border: #d9cdf7;
     --accent-bg: #eef1fb;
     --accent-border: #cdd6f7;
     --warn-bg: #fff3cd;
@@ -155,6 +158,9 @@
       --serie2-bg: #33240f;
       --serie2-text: #fbbf6a;
       --serie2-border: #57401c;
+      --serie3-bg: #241a3d;
+      --serie3-text: #c4b5fd;
+      --serie3-border: #3b2d63;
       --accent-bg: #1c2440;
       --accent-border: #34407a;
       --warn-bg: #2e2610;
@@ -198,6 +204,9 @@
     --serie2-bg: #33240f;
     --serie2-text: #fbbf6a;
     --serie2-border: #57401c;
+    --serie3-bg: #241a3d;
+    --serie3-text: #c4b5fd;
+    --serie3-border: #3b2d63;
     --accent-bg: #1c2440;
     --accent-border: #34407a;
     --warn-bg: #2e2610;
@@ -475,6 +484,7 @@
     padding: 10px 14px 8px;
   }
   .team-name { font-size: 14px; font-weight: 700; }
+  .team-spec { font-size: 12px; font-weight: 600; color: var(--muted); }
   /* Suivre l'équipe affichée : le seul endroit du site où l'on choisit ses
      équipes, à côté de l'équipe elle-même, pour que le geste se comprenne. */
   .suivre-btn {
@@ -494,6 +504,7 @@
   .suivre-btn[aria-pressed="true"] { color: var(--sur-accent); background: var(--accent); border-color: var(--accent); }
   .suivre-btn:active { opacity: 0.75; }
   .suivre-aide { padding: 0 14px 10px; margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .liste-note { margin: 0 0 12px; font-size: 14px; color: var(--muted); line-height: 1.45; }
   /* Les équipes suivies, pour passer de l'une à l'autre d'un geste. */
   .mes-chips { display: flex; gap: 6px; overflow-x: auto; margin: 0 -4px 12px; padding: 0 4px 2px; scrollbar-width: none; }
   .mes-chips::-webkit-scrollbar { display: none; }
@@ -520,6 +531,7 @@
   }
   .badge.serie-1 { color: var(--serie1-text); background: var(--serie1-bg); border-color: var(--serie1-border); }
   .badge.serie-2 { color: var(--serie2-text); background: var(--serie2-bg); border-color: var(--serie2-border); }
+  .badge.serie-3 { color: var(--serie3-text); background: var(--serie3-bg); border-color: var(--serie3-border); }
   .team-poule { font-size: 12px; color: var(--muted); }
   .team-record {
     padding: 0 14px 8px;
@@ -787,6 +799,7 @@
   .filter-chip.active { color: var(--accent); background: var(--accent-bg); border-color: var(--accent-border); }
   .filter-chip.serie-1.active { color: var(--serie1-text); background: var(--serie1-bg); border-color: var(--serie1-border); }
   .filter-chip.serie-2.active { color: var(--serie2-text); background: var(--serie2-bg); border-color: var(--serie2-border); }
+  .filter-chip.serie-3.active { color: var(--serie3-text); background: var(--serie3-bg); border-color: var(--serie3-border); }
   .recap-card[hidden] { display: none; }
   .empty-state { text-align: center; color: var(--muted); font-size: 14px; padding: 40px 20px; }
 
@@ -813,6 +826,10 @@
     font-weight: 700;
   }
   .poule-head .poule-sub { font-weight: 600; color: var(--muted); font-size: 12px; }
+  /* « Engagements en cours » et la spécialité allongent l'en-tête : la pastille
+     de série ne se coupe jamais, la spécialité passe à la ligne s'il le faut. */
+  .poule-head { flex-wrap: wrap; row-gap: 2px; }
+  .poule-head .badge { white-space: nowrap; flex-shrink: 0; }
   .rank-item + .rank-item { border-top: 1px solid var(--border); }
   .rank-ligne { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .rank-row {
@@ -1037,6 +1054,7 @@
     <div class="filter-group" id="filterSeries" data-recap-vide="aucune série">
       <button type="button" class="filter-chip serie-1" data-serie="1">Série 1</button>
       <button type="button" class="filter-chip serie-2" data-serie="2">Série 2</button>
+      <button type="button" class="filter-chip serie-3" data-serie="3" hidden>Série 3</button>
     </div>
     </div>
   </div>
@@ -1048,7 +1066,7 @@
     <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème / suggestion</a></p>
     <p>Développé par <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a></p>
     <p class="pied-orga" id="piedOrga"><a href="equipe.html?orga">Mode organisateur</a></p>
-    <p>Version 2026.11.25</p>
+    <p>Version 2026.12.09</p>
   </footer>
 </main>
 
@@ -1080,7 +1098,7 @@
   // Nombre de dernières parties jouées montrées dans la forme.
   var FORME_NB = 5;
 
-  var SERIE_LABELS = { "1": "Série 1", "2": "Série 2" };
+  var SERIE_LABELS = { "1": "Série 1", "2": "Série 2", "3": "Série 3" };
   // Le rappel de contexte du message « Prochaine partie », comme sur Parties.
   var COMPET_LABELS = { "20270301": "Championnat 2026-2027" };
 
@@ -1264,6 +1282,9 @@
         engagements: results[2].data,
         licencies: results[3].data,
         compositionsIndisponibles: !!(results[2].indisponible || results[3].indisponible),
+        // Sans engagements, les équipes inscrites sans partie ne peuvent pas
+        // être construites : la liste le dit, plutôt que de les taire.
+        engagementsIndisponibles: !!results[2].indisponible,
         fetchedAt: Date.now(),
         lastSync: results[0].lastSync || null
       };
@@ -1343,14 +1364,14 @@
   var NBSP_ENTITY = String.fromCharCode(38, 110, 98, 115, 112, 59);
   var LICENCE_COLUMNS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return "Licence" + NBSP_ENTITY + n; });
 
-  // Clé : "NuméroClub|Catégorie|Equipe" -> composition (licences) et contact
+  // Clé : "Spécialité|NuméroClub|Catégorie|Equipe" -> composition (licences) et contact
   // du responsable déclarés à la ligue, comme dans programme.html. Le contact
   // ne sert qu'aux boutons Appeler / SMS / WhatsApp : ni le nom ni le numéro
   // du responsable ne sont affichés.
   function buildEngagementsIndex(engagementsData) {
     var index = {};
     (engagementsData || []).forEach(function (e) {
-      var key = [String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
+      var key = [String(e["Spécialité"] || "").trim(), String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
       var licences = LICENCE_COLUMNS
         .map(function (col) { return normalizeLicence(e[col]); })
         .filter(function (v) { return v; });
@@ -1363,21 +1384,21 @@
     return index;
   }
 
-  function engagementDe(joinCtx, clubCode, categorie, equipe) {
+  function engagementDe(joinCtx, spec, clubCode, categorie, equipe) {
     var numeroClub = joinCtx.numeroClubMap[String(clubCode || "").trim()];
     if (!numeroClub) return null;
-    return joinCtx.engagementsIndex[[numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|")] || null;
+    return joinCtx.engagementsIndex[[String(spec || "").trim(), numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|")] || null;
   }
 
-  function getRoster(joinCtx, clubCode, categorie, equipe) {
-    var entry = engagementDe(joinCtx, clubCode, categorie, equipe);
+  function getRoster(joinCtx, spec, clubCode, categorie, equipe) {
+    var entry = engagementDe(joinCtx, spec, clubCode, categorie, equipe);
     if (!entry || !entry.licences.length) return null;
     var noms = entry.licences.map(function (l) { return joinCtx.licenceMap[l]; }).filter(function (n) { return !!n; });
     return noms.length ? noms : null;
   }
 
-  function getContact(joinCtx, clubCode, categorie, equipe) {
-    var entry = engagementDe(joinCtx, clubCode, categorie, equipe);
+  function getContact(joinCtx, spec, clubCode, categorie, equipe) {
+    var entry = engagementDe(joinCtx, spec, clubCode, categorie, equipe);
     if (!entry || !entry.tel) return null;
     return { responsable: entry.responsable, tel: entry.tel };
   }
@@ -1463,8 +1484,8 @@
           numero: String(equipe || "").trim(),
           clubCode: String(club || "").trim(),
           poule: "",
-          roster: getRoster(joinCtx, club, cat, equipe),
-          contact: getContact(joinCtx, club, cat, equipe),
+          roster: getRoster(joinCtx, spec, club, cat, equipe),
+          contact: getContact(joinCtx, spec, club, cat, equipe),
           matches: []
         };
       }
@@ -1501,6 +1522,37 @@
     }
 
     rencontres.forEach(function (row) { ajoute(row, true); ajoute(row, false); });
+
+    // Un championnat sans aucune partie publiée a ses engagements en cours
+    // (spec etat-championnats) : ses équipes engagées existent déjà, sans
+    // partie. Le club se retrouve par son numéro dans la table clubs ; un club
+    // que cette table ne connaît pas est écarté, faute de savoir l'écrire.
+    var avecParties = {};
+    rencontres.forEach(function (row) {
+      avecParties[String(row["Spécialité"] || "").trim() + "|" + String(row["Catégorie"] || "").trim()] = true;
+    });
+    (joinCtx.engagements || []).forEach(function (e) {
+      var spec = String(e["Spécialité"] || "").trim();
+      var cat = String(e["Catégorie"] || "").trim();
+      var equipe = String(e["Equipe"] || "").trim();
+      var club = joinCtx.codeDuNumero[String(e["Numéro club"] || "").trim()];
+      if (!club || !equipe || !SERIE_LABELS.hasOwnProperty(cat) || avecParties[spec + "|" + cat]) return;
+      var cle = teamKey(spec, cat, club, equipe);
+      if (index[cle]) return;
+      index[cle] = {
+        spec: spec,
+        cat: cat,
+        serieLabel: SERIE_LABELS[cat],
+        clubNom: clubMap[club] || ("Club " + club),
+        numero: equipe,
+        clubCode: club,
+        poule: "",
+        inscrite: true,
+        roster: getRoster(joinCtx, spec, club, cat, equipe),
+        contact: getContact(joinCtx, spec, club, cat, equipe),
+        matches: []
+      };
+    });
 
     var teams = Object.keys(index).map(function (k) { return index[k]; });
 
@@ -2079,6 +2131,8 @@
     var head = el("div", { class: "team-head" });
     head.appendChild(el("div", { class: "team-name", text: clubLabel(etat.clubMap, team.clubCode, team.numero) }));
     head.appendChild(el("span", { class: "badge serie-" + team.cat, text: team.serieLabel }));
+    // Une Série 1 de pala et une Série 1 de Xare : la spécialité les distingue.
+    if (specsMultiples()) head.appendChild(el("span", { class: "team-spec", text: libelleSpec(team.spec) }));
     var cle = teamKey(team.spec, team.cat, team.clubCode, team.numero);
     var suivie = etat.suivies.indexOf(cle) !== -1;
     var suivre = el("button", {
@@ -2598,7 +2652,7 @@
   // découpage ni club. Le pli du bloc est commun aux quatre pages (script à
   // part, plus bas).
   // ---------------------------------------------------------------
-  var SPEC_LABELS = { "2": "Trinquet / P.G Pleine Masculin" };
+  var SPEC_LABELS = { "2": "Trinquet / P.G Pleine Masculin", "6": "Xare" };
   var FILTER_CACHE_KEY = "lidfpb_equipes_filters_v1";
   var filterState = { specs: {}, series: { "1": true, "2": true } };
 
@@ -2660,6 +2714,20 @@
     saveFilterState();
   }
 
+  // Les pastilles de série, d'après les séries présentes dans les données
+  // (spec etat-championnats) : une série absente est cachée, une série qui
+  // apparaît pour la première fois démarre active.
+  function majPastillesSeries(presentes) {
+    document.querySelectorAll("#filterSeries .filter-chip").forEach(function (chip) {
+      var serie = chip.getAttribute("data-serie");
+      chip.hidden = !presentes[serie];
+      if (presentes[serie] && !Object.prototype.hasOwnProperty.call(filterState.series, serie)) {
+        filterState.series[serie] = true;
+        chip.classList.add("active");
+      }
+    });
+  }
+
   function setupFilters() {
     loadFilterState();
     document.querySelectorAll("#filterSeries .filter-chip").forEach(function (chip) {
@@ -2702,16 +2770,26 @@
     Object.keys(etat.index).forEach(function (cle) {
       if (placees[cle]) return;
       var t = etat.index[cle];
-      groupe(t.spec, t.cat, "").equipes.push({ spec: t.spec, cat: t.cat, clubCode: t.clubCode, numero: t.numero, jouees: 0, label: clubLabel(etat.clubMap, t.clubCode, t.numero) });
+      var g = groupe(t.spec, t.cat, "");
+      // Toutes les équipes d'un championnat sans partie sont inscrites : la
+      // carte est celle des engagements en cours.
+      if (t.inscrite) g.inscriptions = true;
+      g.equipes.push({ spec: t.spec, cat: t.cat, clubCode: t.clubCode, numero: t.numero, jouees: 0, label: clubLabel(etat.clubMap, t.clubCode, t.numero) });
     });
     // Le classement est fait sur toute la poule, puis les filtres écartent des
-    // cartes entières : aucun rang ne bouge.
+    // cartes entières : aucun rang ne bouge. Les équipes inscrites, sans rang,
+    // vont par ordre alphabétique de nom court.
+    function court(s) { return nomCourt(etat.clubMap, s.clubCode, s.numero); }
     return Object.keys(groupes).map(function (k) {
       var g = groupes[k];
-      g.equipes = trierClassement(g.equipes);
+      g.equipes = g.inscriptions
+        ? g.equipes.slice().sort(function (a, b) { return court(a).localeCompare(court(b), "fr", { numeric: true }); })
+        : trierClassement(g.equipes);
       return g;
     }).filter(equipeAffichee).sort(function (a, b) {
-      return a.spec.localeCompare(b.spec, "fr", { numeric: true }) ||
+      // Les engagements en cours d'abord : c'est la nouveauté du moment.
+      return (b.inscriptions ? 1 : 0) - (a.inscriptions ? 1 : 0) ||
+             a.spec.localeCompare(b.spec, "fr", { numeric: true }) ||
              a.cat.localeCompare(b.cat, "fr", { numeric: true }) ||
              (a.poule === "" ? 1 : 0) - (b.poule === "" ? 1 : 0) ||
              a.poule.localeCompare(b.poule, "fr", { numeric: true });
@@ -2782,7 +2860,7 @@
       type: "button",
       class: "rank-row" + (s.jouees ? (PODIUM[rang] || "") : ""),
       "aria-controls": idPlus,
-      "aria-label": s.jouees ? "Rang " + rang + ", " + court : court + ", pas encore classée"
+      "aria-label": s.jouees ? "Rang " + rang + ", " + court : court + (team.inscrite ? ", inscrite" : ", pas encore classée")
     });
     bouton.appendChild(el("span", { class: "rank-pos", text: s.jouees ? String(rang) : "–" }));
     // Le numéro d'équipe ne passe jamais seul à la ligne.
@@ -2814,7 +2892,7 @@
     var carte = el("div", { class: "poule-card" });
     var head = el("div", { class: "poule-head" });
     head.appendChild(el("span", { class: "badge serie-" + g.cat, text: SERIE_LABELS[g.cat] || ("Cat. " + (g.cat || "?")) }));
-    head.appendChild(el("span", { text: g.poule ? "Poule " + g.poule : "Hors poule" }));
+    head.appendChild(el("span", { text: g.inscriptions ? "Engagements en cours" : (g.poule ? "Poule " + g.poule : "Hors poule") }));
     if (specsMultiples()) head.appendChild(el("span", { class: "poule-sub", text: libelleSpec(g.spec) }));
     carte.appendChild(head);
     g.equipes.forEach(function (s, i) {
@@ -3196,7 +3274,9 @@
     {
       id: "finales", nom: "Phases finales",
       proposee: function (ctx) { return !!ctx.finales; },
-      concerne: toujours,
+      // Une équipe inscrite à un championnat qui n'a pas commencé n'est pas
+      // concernée par les phases finales d'un autre.
+      concerne: function (team) { return !team.inscrite; },
       texte: function (team, ctx) { return ctx.finales.texte; },
       note: function (ctx) {
         var f = ctx.finales;
@@ -3415,6 +3495,9 @@
 
   function renderListe() {
     document.querySelector(".recap-card").hidden = false;
+    var seriesPresentes = {};
+    Object.keys(etat.index).forEach(function (k) { seriesPresentes[etat.index[k].cat] = true; });
+    majPastillesSeries(seriesPresentes);
     renderSpecChips();
     // Un rafraîchissement des données peut redessiner la liste pendant que
     // l'organisateur écrit dans « Perso » : le champ retrouve son curseur.
@@ -3433,6 +3516,9 @@
                          finales: messagePhasesFinales(etat.data.rencontres, aujourdHui, lienSite) } };
       etatCom.bloc = buildCommunications();
       results.appendChild(etatCom.bloc);
+    }
+    if (etat.data.engagementsIndisponibles) {
+      results.appendChild(el("p", { class: "liste-note", text: "Les engagements n'ont pas pu être chargés : les équipes inscrites à un championnat qui n'a pas encore de partie n'apparaissent pas." }));
     }
     var liste = el("div", { class: "liste-equipes liste-cartes" });
     var compteur = { n: 0 };
@@ -3508,6 +3594,15 @@
     // jouer de la poule), empilées dans cet ordre sur téléphone.
     var p = pouleDe(etat.standings, team);
     var colonnes = el("div", { class: "colonnes" });
+    // Inscrite, sans partie publiée (spec mon-equipe) : l'en-tête, avec sa
+    // composition et son contact, et rien de ce qui dépend des parties.
+    if (team.inscrite) {
+      var calendrier = section("Ses parties");
+      calendrier.appendChild(el("div", { class: "section-note", text: "Calendrier pas encore publié par la ligue." }));
+      colonnes.appendChild(el("div", { class: "colonne" }, [buildEnTete(team, null), calendrier]));
+      results.appendChild(colonnes);
+      return;
+    }
     colonnes.appendChild(el("div", { class: "colonne" }, [
       buildEnTete(team, p), buildBilan(team, p), buildProchaine(team)
     ]));
@@ -3570,8 +3665,13 @@
       lastSyncText.textContent = formatSync(data.lastSync) || "information indisponible";
       etat.data = data;
       etat.clubMap = buildClubMap(data.clubs);
+      var numeroClubMap = buildNumeroClubMap(data.clubs);
+      var codeDuNumero = {};
+      Object.keys(numeroClubMap).forEach(function (code) { codeDuNumero[numeroClubMap[code]] = code; });
       etat.index = equipesChoisissables(buildTeams(data.rencontres, etat.clubMap, {
-        numeroClubMap: buildNumeroClubMap(data.clubs),
+        numeroClubMap: numeroClubMap,
+        codeDuNumero: codeDuNumero,
+        engagements: data.engagements,
         licenceMap: buildLicenceMap(data.licencies),
         engagementsIndex: buildEngagementsIndex(data.engagements)
       }));

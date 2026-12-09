@@ -7,7 +7,7 @@ Donner le calendrier complet des championnats, tous lieux et toutes séries, par
 ## Requirements
 
 ### Requirement: Périmètre du calendrier
-La page SHALL lister toutes les rencontres des séries 1 et 2 publiées par la ligue, tous lieux confondus, passées et à venir mélangées. Une rencontre dont la date ou l'heure est illisible MUST être absente de la page, sans message. Une partie reportée MUST apparaître à sa nouvelle date, à l'heure d'origine, sans mention du report.
+La page SHALL lister toutes les rencontres publiées par la ligue, de toutes les séries reconnues (spec `etat-championnats`), tous lieux confondus, passées et à venir mélangées. Une rencontre dont la date ou l'heure est illisible MUST être absente de la page, sans message. Une partie reportée MUST apparaître à sa nouvelle date, à l'heure d'origine, sans mention du report.
 
 #### Scenario: Toutes les parties de la saison
 - **WHEN** un visiteur ouvre la page sans filtre restrictif
@@ -33,7 +33,7 @@ La page SHALL regrouper les parties par jour calendaire, une carte par jour titr
 - **THEN** la carte de ce jour se distingue des autres par sa couleur
 
 ### Requirement: Filtres du calendrier
-La page SHALL proposer, dans un bloc repliable, cinq filtres combinés entre eux : spécialité, série (Série 1, Série 2), lieu, phase, et « Masquer les parties passées ». Les pastilles de spécialité, de lieu et de phase MUST être construites d'après toutes les rencontres du calendrier, pas d'après celles qui restent affichées après filtrage. Par défaut, toutes les pastilles sont actives et les parties passées sont visibles. Une valeur qui apparaît pour la première fois dans les données MUST être active. Une partie du jour n'est jamais considérée comme passée. Quand aucune partie ne correspond, la page affiche « Aucune rencontre ne correspond aux filtres. ». Filtrer ne rappelle pas l'API.
+La page SHALL proposer, dans un bloc repliable, cinq filtres combinés entre eux : spécialité, série, lieu, phase, et « Masquer les parties passées ». Les pastilles de spécialité, de série, de lieu et de phase MUST être construites d'après toutes les rencontres du calendrier, pas d'après celles qui restent affichées après filtrage. Par défaut, toutes les pastilles sont actives et les parties passées sont visibles. Une valeur qui apparaît pour la première fois dans les données MUST être active. Une partie du jour n'est jamais considérée comme passée. Quand aucune partie ne correspond, la page affiche « Aucune rencontre ne correspond aux filtres. ». Filtrer ne rappelle pas l'API.
 
 #### Scenario: Une seule série
 - **WHEN** le visiteur désactive la pastille « Série 2 »
@@ -50,6 +50,10 @@ La page SHALL proposer, dans un bloc repliable, cinq filtres combinés entre eux
 #### Scenario: Filtres trop stricts
 - **WHEN** la combinaison des filtres n'en laisse passer aucune partie
 - **THEN** la page affiche « Aucune rencontre ne correspond aux filtres. »
+
+#### Scenario: Nouvelle série
+- **WHEN** la ligue publie les premières parties de la Série 3
+- **THEN** la pastille « Série 3 » existe et est active, et ses parties sont affichées
 
 ### Requirement: Résumé des filtres repliés
 Replié, le bloc Filtres SHALL afficher sous son titre, sur une ligne, un résumé de ce qui est filtré, commun aux pages Parties, Classement, Créneaux et Équipes (liste de toutes les équipes). Le résumé ne cite que ce qui s'écarte du réglage par défaut : un filtre laissé tout actif n'y figure pas. Dans un filtre, il cite la liste la plus courte : les valeurs gardées, ou celles retirées sous la forme « sans … ». Il MUST NOT citer plus de trois éléments : au-delà, le reste est compté (« +2 »). Sans aucun filtre, il indique « Tout est affiché ». Le résumé suit chaque changement de filtre. Déplié, le bloc ne l'affiche pas.
