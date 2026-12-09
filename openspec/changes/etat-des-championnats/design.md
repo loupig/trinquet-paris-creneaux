@@ -53,7 +53,7 @@ La fonction tient en une quarantaine de lignes et se recopie dans `index`, `equi
 ### 2. Séries et spécialités reconnues
 
 - `SERIE_LABELS` passe à `{ "1": "Série 1", "2": "Série 2", "3": "Série 3" }` et `SPEC_LABELS` reçoit `"6": "Xare"`, dans chaque page qui porte ces constantes.
-- Nouvelles variables `--serie3-bg`, `--serie3-text` et `--serie3-border`. Proposition : un violet, pour rester distinct du vert de la série 1, de l'orange de la série 2 et des couleurs du podium. Valeur claire `#f1ecfd` / `#6d28d9` / `#d9cdf7`, valeur sombre `#241a3d` / `#c4b5fd` / `#3b2d63`. Contraste à vérifier au test « même palette sombre » et sur capture. Les classes `.serie-3` suivent celles des séries 1 et 2 partout où elles existent.
+- Nouvelles variables `--serie3-bg`, `--serie3-text` et `--serie3-border`. Proposition : un violet (retenu le 9 décembre), pour rester distinct du vert de la série 1, de l'orange de la série 2 et des couleurs du podium. Valeur claire `#f1ecfd` / `#6d28d9` / `#d9cdf7`, valeur sombre `#241a3d` / `#c4b5fd` / `#3b2d63`. Contraste à vérifier au test « même palette sombre » et sur capture. Les classes `.serie-3` suivent celles des séries 1 et 2 partout où elles existent.
 - Les pastilles de série des filtres sont déjà construites d'après les données sur Parties ; on vérifie, lors de l'implémentation, qu'il en va de même sur Classement et Équipes, et on les aligne sinon.
 - Une Série 1 de Xare garde la couleur de la série 1 ; c'est le nom de la spécialité, dans l'en-tête des cartes, qui la distingue. Cela suffit tant qu'il n'y a qu'une équipe de Xare.
 
@@ -65,7 +65,7 @@ La clé devient `Spécialité|Numéro club|Catégorie|Equipe` dans les cinq inde
 
 - **Contenu** : `{"enCours": true|false, "lastSync": "<ISO>"}`. Ni équipe, ni joueur, ni contact.
 - **Qui l'écrit** : `index`, `equipe`, `programme`, `classement` et `report` (quand elle a chargé ses rencontres), après chaque chargement réussi, gardé ou frais. Ce sont les pages qui lisent les rencontres de tous les lieux.
-- **Qui le lit** : les sept pages, par un petit script **synchrone placé juste après `<nav class="tab-bar">`**. Il ajoute l'attribut `hidden` aux onglets Parties, Classement et Créneaux, sauf à l'onglet courant (`aria-current="page"`), avant le premier affichage. Il n'y a donc pas de saut.
+- **Qui le lit** : les sept pages, par un petit script **synchrone placé juste après `<nav class="tab-bar">`**. Il ajoute l'attribut `hidden` aux onglets Parties et Classement, sauf à l'onglet courant (`aria-current="page"`), avant le premier affichage. Il n'y a donc pas de saut.
 - **Quand des données fraîches changent l'état**, la page réapplique la même fonction, `appliquerBarre(enCours)`.
 - **Lecture protégée** : `try/catch`, et toute valeur autre qu'un booléen `enCours` vaut « en cours ».
 
@@ -83,7 +83,7 @@ La clé devient `Spécialité|Numéro club|Catégorie|Equipe` dans les cinq inde
 - `buildTeams` reçoit aussi les engagements. Pour chaque engagement `spec|cat|numéroClub|equipe` sans équipe déjà créée, il crée une équipe sans parties. Le code de club concaténé se retrouve par l'inverse de `buildNumeroClubMap`, et le nom du club par `buildClubMap`.
 - Un engagement dont le club est introuvable dans `clubs` est ignoré : on ne sait pas l'écrire. C'est un cas à surveiller, pas à traiter.
 - La carte « Engagements en cours » est rendue par le même code que les cartes de poule, triée par nom court, avec « – » à la place du rang.
-- **Communications du mode organisateur** : une équipe sans partie n'a ni « prochaine partie » ni phase finale. Les communications qui en dépendent l'ignorent déjà, et seule « Perso » peut lui être envoyée. On le vérifie par un scénario.
+- **Communications du mode organisateur** : une équipe sans partie n'a pas de « prochaine partie », et le message des phases finales, qui s'adressait à toutes les équipes, ne la concerne pas (`concerne` exclut les équipes inscrites). Seule « Perso » peut lui être envoyée. Un scénario le vérifie.
 - **Accueil, Mes équipes** : l'index des équipes suivies se construit de la même façon, pour qu'une équipe inscrite et suivie ne soit pas prise pour une « équipe disparue des données ».
 
 ### 7. Accueil sans championnat en cours (lot 3)
@@ -110,6 +110,7 @@ Retour arrière : chaque lot se défait par un `git revert` de sa PR. La clé `l
 
 ## Open Questions
 
-- Le Xare a-t-il une finale (phase 12) ? Sinon, la règle des 30 jours convient-elle ?
-- Le violet proposé pour la Série 3 convient-il ? À valider sur capture.
-- Faut-il, au lot 3, garder l'onglet Créneaux pour des parties amicales ? La spec `creneaux` dit que la grille est réservée au championnat. On propose donc de le retirer.
+Tranchées le 9 décembre :
+- Format du Xare inconnu : la règle des 30 jours est retenue, elle couvre un championnat avec ou sans finale.
+- Le violet de la Série 3 est retenu.
+- L'onglet Créneaux reste dans la barre entre deux saisons.

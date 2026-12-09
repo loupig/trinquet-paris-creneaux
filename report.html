@@ -704,7 +704,7 @@
   <footer>
     <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème / suggestion</a></p>
     <p>Développé par <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a></p>
-    <p>Version 2026.11.22</p>
+    <p>Version 2026.12.09</p>
   </footer>
 </main>
 
@@ -735,7 +735,7 @@
   // données (finale) ou que l'horizon calculé serait déjà passé.
   var MARGE_SEMAINES = 4;
 
-  var SERIE_LABELS = { "1": "Série 1", "2": "Série 2" };
+  var SERIE_LABELS = { "1": "Série 1", "2": "Série 2", "3": "Série 3" };
 
   var PHASE_LABELS = {
     "1": "Poules",
@@ -1008,13 +1008,13 @@
     return map;
   }
 
-  // Clé : "NuméroClub|Catégorie|Equipe" -> responsable déclaré à la ligue.
+  // Clé : "Spécialité|NuméroClub|Catégorie|Equipe" -> responsable déclaré à la ligue.
   // Contrairement à programme.html, les compositions ne sont pas chargées :
   // cette page n'affiche aucun nom de joueur.
   function buildContactsIndex(engagementsData) {
     var index = {};
     (engagementsData || []).forEach(function (e) {
-      var key = [String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
+      var key = [String(e["Spécialité"] || "").trim(), String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
       var responsable = String(e["Responsable"] || "").trim();
       var tel = String(e["Tél1. Resp."] || "").trim() || String(e["Tél2. Resp."] || "").trim();
       if (responsable || tel) index[key] = { responsable: responsable, tel: tel };
@@ -1022,10 +1022,10 @@
     return index;
   }
 
-  function getContact(contactsIndex, numeroClubMap, clubCode, categorie, equipe) {
+  function getContact(contactsIndex, numeroClubMap, spec, clubCode, categorie, equipe) {
     var numeroClub = numeroClubMap[clubCode];
     if (!numeroClub) return null;
-    var entry = contactsIndex[[numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|")];
+    var entry = contactsIndex[[String(spec || "").trim(), numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|")];
     if (!entry || !entry.tel) return null;
     return { responsable: entry.responsable, tel: entry.tel };
   }
@@ -1085,6 +1085,7 @@
 
     return {
       oid: String(row.oid || ""),
+      spec: String(row["Spécialité"] || "").trim(),
       cat: cat,
       clubRec: row.club_rec,
       equipRec: row.equip_rec,
@@ -1661,8 +1662,8 @@
       var target = buildTarget(row, clubMap);
       var numeroClubMap = buildNumeroClubMap(data.clubs);
       var contactsIndex = buildContactsIndex(data.engagements);
-      target.contactRec = getContact(contactsIndex, numeroClubMap, target.clubRec, target.cat, target.equipRec);
-      target.contactVis = getContact(contactsIndex, numeroClubMap, target.clubVis, target.cat, target.equipVis);
+      target.contactRec = getContact(contactsIndex, numeroClubMap, target.spec, target.clubRec, target.cat, target.equipRec);
+      target.contactVis = getContact(contactsIndex, numeroClubMap, target.spec, target.clubVis, target.cat, target.equipVis);
       renderTargetCard(target);
 
       if (target.score) {

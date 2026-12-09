@@ -9,6 +9,8 @@ Montrer d'un coup toutes les équipes engagées, sur la page Équipes, avec de q
 ### Requirement: Liste de toutes les équipes
 Ouverte sans équipe dans l'adresse, la page Équipes SHALL montrer toutes les équipes engagées, hors clubs fictifs de la ligue (dont « Equipe à désigner »), en une carte par série et par poule, dans l'ordre des séries puis des poules. L'en-tête de chaque carte porte la pastille de la série et le numéro de la poule, comme au Classement. Une équipe sans partie de poule figure dans une carte « Hors poule » de sa série. Quand les données comptent plus d'une spécialité, l'en-tête de chaque carte nomme aussi sa spécialité.
 
+Un championnat dont les engagements sont en cours (spec `etat-championnats`) SHALL avoir une carte « Engagements en cours », placée avant les cartes des autres championnats. Elle porte la pastille de sa série, nomme sa spécialité quand les données en comptent plus d'une, et liste ses équipes engagées par ordre alphabétique de nom court, avec « – » à la place du rang. Chaque ligne se comporte comme celle d'une autre équipe (« Ligne d'une équipe dans la liste », « Joindre le responsable depuis la liste »).
+
 #### Scenario: Ouvrir l'onglet
 - **WHEN** un visiteur touche l'onglet « Équipes »
 - **THEN** la page montre une carte par poule de chaque série, avec toutes les équipes engagées
@@ -20,6 +22,14 @@ Ouverte sans équipe dans l'adresse, la page Équipes SHALL montrer toutes les �
 #### Scenario: Deux spécialités
 - **WHEN** les données comptent les spécialités « Trinquet / P.G Pleine Masculin » et une autre
 - **THEN** l'en-tête de chaque carte nomme sa spécialité, en plus de la série et de la poule
+
+#### Scenario: Inscriptions en cours
+- **WHEN** deux équipes sont engagées en Série 3 de pala et une en Xare, sans partie publiée
+- **THEN** la page montre en tête une carte « Engagements en cours » pour la Série 3 de pala, avec ses deux équipes, et une pour la Série 1 de Xare, avec la sienne
+
+#### Scenario: Joueurs d'une équipe inscrite
+- **WHEN** le visiteur touche la ligne d'une équipe dont les engagements sont en cours
+- **THEN** la ligne déplie ses joueurs déclarés à la ligue et le lien « Voir l'équipe → »
 
 ### Requirement: Ligne d'une équipe dans la liste
 Chaque équipe SHALL tenir sur une ligne, dans l'ordre du classement de sa poule (spec `calcul-classement`), le même que sur la page de l'équipe et au Classement, y compris entre équipes à égalité ou pas encore classées, départagées par leur nom officiel : son rang (« – » si elle n'a pas joué), les trois premiers colorés or, argent et bronze comme au Classement, puis son nom court suivi de son numéro (spec `noms-clubs`), jamais tronqué, et un chevron. Au toucher, la ligne déplie son nom officiel, ses joueurs, et un lien « Voir l'équipe → ».
@@ -135,7 +145,7 @@ En mode organisateur, quand « Phases finales » est la communication choisie, c
 - **THEN** aucune ligne ne porte d'icône d'envoi
 
 ### Requirement: Filtres de la liste
-La liste de toutes les équipes SHALL être précédée d'un bloc Filtres, celui du Classement : spécialité, construite d'après les données, et série (Série 1, Série 2), toutes actives par défaut. Les filtres masquent des cartes entières, sans changer aucun rang. Sans carte restante, la page dit « Aucune équipe ne correspond aux filtres. ». Le choix est retrouvé à la visite suivante, dans le navigateur. La page d'une équipe n'a pas ce bloc.
+La liste de toutes les équipes SHALL être précédée d'un bloc Filtres, celui du Classement : spécialité et série, construites d'après les données (spec `etat-championnats`, « Séries et spécialités reconnues »), toutes actives par défaut. Les filtres masquent des cartes entières, sans changer aucun rang, cartes « Engagements en cours » comprises. Sans carte restante, la page dit « Aucune équipe ne correspond aux filtres. ». Le choix est retrouvé à la visite suivante, dans le navigateur. La page d'une équipe n'a pas ce bloc.
 
 #### Scenario: Une seule série
 - **WHEN** le visiteur désactive « Série 1 »
@@ -152,6 +162,10 @@ La liste de toutes les équipes SHALL être précédée d'un bloc Filtres, celui
 #### Scenario: Page d'une équipe
 - **WHEN** le visiteur ouvre la page de Charlie 1
 - **THEN** la page n'a pas de bloc Filtres
+
+#### Scenario: Série 3 dans les données
+- **WHEN** des équipes sont engagées en Série 3
+- **THEN** le bloc Filtres propose une pastille « Série 3 », active
 
 ### Requirement: Communications limitées aux équipes affichées
 En mode organisateur (spec `communications-equipes`), une communication SHALL ne viser que les équipes que les filtres laissent affichées : une équipe masquée n'a pas d'icône d'envoi visible, ne figure pas dans la liste « Aperçu pour » et n'est pas comptée dans la note du bloc. Le contenu de « Phases finales » reste celui de toute la ligue : seuls ses destinataires suivent les filtres.

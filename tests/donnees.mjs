@@ -43,7 +43,7 @@ for (const cat of ["1", "2"]) {
       const lic = [++licence, ++licence];
       lic.forEach((l, j) => licencies.push({ "Numéro club": "03-750-" + String(i + 1).padStart(3, "0"), "Licence": String(l), "nom": "Joueur" + l, "prenom": j ? "Bixente" : "Ane" }));
       engagements.push({
-        "Numéro club": "03-750-" + String(i + 1).padStart(3, "0"), "Catégorie": cat, "Equipe": "1", "Poule": poule,
+        "Spécialité": "2", "Numéro club": "03-750-" + String(i + 1).padStart(3, "0"), "Catégorie": cat, "Equipe": "1", "Poule": poule,
         "Licence&nbsp;1": String(lic[0]), "Licence&nbsp;2": String(lic[1]),
         "Responsable": "Responsable " + NOMS[i], "Tél1. Resp.": "0600000" + String(100 + i)
       });

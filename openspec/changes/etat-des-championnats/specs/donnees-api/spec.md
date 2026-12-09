@@ -14,7 +14,7 @@ Après chaque chargement réussi des rencontres de toutes les séries, les pages
 
 #### Scenario: Ouvrir le Compteur entre deux saisons
 - **WHEN** un visiteur a ouvert l'accueil sans championnat en cours, puis ouvre le Compteur
-- **THEN** la barre du Compteur ne montre que « Accueil » et « Équipes », sans appel à l'API
+- **THEN** la barre du Compteur ne montre que « Accueil », « Équipes » et « Créneaux », sans appel à l'API
 
 #### Scenario: État abîmé
 - **WHEN** l'état gardé sur l'appareil est illisible

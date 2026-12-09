@@ -116,6 +116,9 @@
     --serie2-bg: #fef3e2;
     --serie2-text: #b45309;
     --serie2-border: #f6d9a8;
+    --serie3-bg: #f1ecfd;
+    --serie3-text: #6d28d9;
+    --serie3-border: #d9cdf7;
     --accent-bg: #eef1fb;
     --accent-border: #cdd6f7;
     --warn-bg: #fff3cd;
@@ -158,6 +161,9 @@
       --serie2-bg: #33240f;
       --serie2-text: #fbbf6a;
       --serie2-border: #57401c;
+      --serie3-bg: #241a3d;
+      --serie3-text: #c4b5fd;
+      --serie3-border: #3b2d63;
       --accent-bg: #1c2440;
       --accent-border: #34407a;
       --warn-bg: #2e2610;
@@ -198,6 +204,9 @@
     --serie2-bg: #33240f;
     --serie2-text: #fbbf6a;
     --serie2-border: #57401c;
+    --serie3-bg: #241a3d;
+    --serie3-text: #c4b5fd;
+    --serie3-border: #3b2d63;
     --accent-bg: #1c2440;
     --accent-border: #34407a;
     --warn-bg: #2e2610;
@@ -522,6 +531,7 @@
   }
   .slot-cell.serie-1 .slot-cell-serie { color: var(--serie1-text); }
   .slot-cell.serie-2 .slot-cell-serie { color: var(--serie2-text); }
+  .slot-cell.serie-3 .slot-cell-serie { color: var(--serie3-text); }
   .slot-cell-meta {
     margin-top: 2px;
     font-size: 12px;
@@ -890,7 +900,7 @@
   <footer>
     <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème / suggestion</a></p>
     <p>Développé par <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a></p>
-    <p>Version 2026.11.23</p>
+    <p>Version 2026.12.09</p>
   </footer>
 </main>
 
@@ -960,7 +970,7 @@
   var lastOccupancy = null;
 
   // Catégorie -> Série (Cat 1 = Série 1, Cat 2 = Série 2, etc.)
-  var SERIE_LABELS = { "1": "Série 1", "2": "Série 2" };
+  var SERIE_LABELS = { "1": "Série 1", "2": "Série 2", "3": "Série 3" };
 
   // Phase -> libellé (communiqué par la ligue, indépendant de row.Poule qui
   // n'est renseigné qu'en phase de poules).
@@ -1283,13 +1293,13 @@
   var NBSP_ENTITY = String.fromCharCode(38, 110, 98, 115, 112, 59);
   var LICENCE_COLUMNS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return "Licence" + NBSP_ENTITY + n; });
 
-  // Clé : "NuméroClub|Catégorie|Equipe" -> liste des numéros de licence de
+  // Clé : "Spécialité|NuméroClub|Catégorie|Equipe" -> liste des numéros de licence de
   // l'équipe (composition déclarée en engagements, pas forcément les 2
   // joueurs qui jouent précisément cette rencontre-là).
   function buildEngagementsIndex(engagementsData) {
     var index = {};
     (engagementsData || []).forEach(function (e) {
-      var key = [String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
+      var key = [String(e["Spécialité"] || "").trim(), String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
       var licences = LICENCE_COLUMNS
         .map(function (col) { return normalizeLicence(e[col]); })
         .filter(function (v) { return v; });
@@ -1298,10 +1308,10 @@
     return index;
   }
 
-  function getRoster(engagementsIndex, licenceMap, numeroClubMap, clubCode, categorie, equipe) {
+  function getRoster(engagementsIndex, licenceMap, numeroClubMap, spec, clubCode, categorie, equipe) {
     var numeroClub = numeroClubMap[clubCode];
     if (!numeroClub) return null;
-    var key = [numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|");
+    var key = [String(spec || "").trim(), numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|");
     var licences = engagementsIndex[key];
     if (!licences) return null;
     return licences
@@ -1341,6 +1351,7 @@
       var labelVis = clubLabel(clubMap, row.club_vis, row.equip_vis);
       var label = labelRec + " vs " + labelVis;
       var catRaw = String(row["Catégorie"] || "").trim();
+      var specRaw = String(row["Spécialité"] || "").trim();
       var serie = SERIE_LABELS[catRaw] || ("Cat. " + (catRaw || "?"));
       var serieClass = "serie" + (/^\d+$/.test(catRaw) ? ("-" + catRaw) : "");
       // Le niveau de la partie est affiché pour inciter à venir voir la
@@ -1357,8 +1368,8 @@
           label: label,
           labelRec: labelRec,
           labelVis: labelVis,
-          rosterRec: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, row.club_rec, catRaw, row.equip_rec),
-          rosterVis: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, row.club_vis, catRaw, row.equip_vis),
+          rosterRec: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, specRaw, row.club_rec, catRaw, row.equip_rec),
+          rosterVis: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, specRaw, row.club_vis, catRaw, row.equip_vis),
           serie: serie,
           serieClass: serieClass,
           meta: meta,

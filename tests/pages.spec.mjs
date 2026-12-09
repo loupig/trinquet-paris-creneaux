@@ -3615,3 +3615,189 @@ test.describe("Thème sombre", () => {
     expect(audit.fondsBlancs, "blocs restés blancs").toEqual([]);
   });
 });
+
+// Spec etat-championnats, lot 1 : un championnat sans partie publiée a ses
+// engagements en cours. Comme dans les vraies données de décembre 2026 :
+// - l'équipe 1 de Charlie est engagée en Série 1 de pala et en Xare, avec
+//   d'autres joueurs et un autre responsable (spec donnees-api) ;
+// - trois équipes sont engagées en Série 3, dont celle d'un club (Mike) qui
+//   n'a encore joué aucune partie.
+// Clubs, joueurs et numéros inventés.
+test.describe("État des championnats : engagements en cours", () => {
+  const XARE = "6|1|3750003|1";
+  const SERIE3_MIKE = "2|3|3750013|1";
+  const engagement = (spec, club, cat, equipe, lic, tel) => ({
+    "Spécialité": spec, "Numéro club": "03-750-" + club, "Catégorie": cat, "Equipe": equipe, "Poule": "0",
+    "Licence&nbsp;1": lic[0], "Licence&nbsp;2": lic[1], "Responsable": "Responsable Inscrit " + club + equipe, "Tél1. Resp.": tel
+  });
+  const INSCRITS = [
+    // Après ceux de la pala : l'ancienne clé, sans spécialité, les aurait écrasés.
+    engagement("6", "003", "1", "1", ["900001", "900002"], "0600000999"),
+    engagement("2", "001", "3", "4", ["900011", "900012"], "0600000911"),
+    engagement("2", "013", "3", "1", ["900013", "900014"], "0600000913"),
+    engagement("2", "012", "3", "1", ["900015", "900016"], "0600000912")
+  ];
+  const NOUVEAUX_JOUEURS = ["900001", "900002", "900011", "900012", "900013", "900014", "900015", "900016"].map((l) => ({
+    "Numéro club": "03-750-000", "Licence": l, "nom": "Inscrit" + l, "prenom": "Xabi"
+  }));
+  const MIKE = { "Ligue": "3", "comité": "750", "club": "013", "Nom club": "Mike", "Numéro club": "03-750-013" };
+  const avecInscrits = (page) => servirTables(page, {
+    engagements: (d) => d.concat(INSCRITS),
+    licencies: (d) => d.concat(NOUVEAUX_JOUEURS),
+    clubs: (d) => d.concat([MIKE])
+  });
+  const cartes = (page) => page.locator(".liste-equipes .poule-card");
+  const ligne = (page, carte, nom) => carte.locator(".rank-item").filter({ has: page.locator(".rank-team", { hasText: new RegExp("^" + nom + "$") }) });
+
+  test("même club en pala et en Xare : chacun ses joueurs et son responsable", async ({ page }) => {
+    await avecInscrits(page);
+    // La page de Charlie 1 en pala : ses joueurs, son responsable.
+    await page.goto("equipe.html?equipe=" + encodeURIComponent(EQUIPE_SUIVIE));
+    await attendreChargement(page);
+    await expect(page.locator(".team-roster")).toHaveText("Joueurs : Ane Joueur100005, Bixente Joueur100006");
+    await expect(page.locator(".team-spec")).toHaveText("Trinquet / P.G Pleine Masculin");
+    await expect(page.locator(`a[href*="600000999"]`)).toHaveCount(0);
+    await expect(page.locator(`.team-contact a[href*="600000102"]`).first()).toBeVisible();
+    // Sa page en Xare : les siens.
+    await page.goto("equipe.html?equipe=" + encodeURIComponent(XARE));
+    await attendreChargement(page);
+    await expect(page.locator(".team-spec")).toHaveText("Xare");
+    await expect(page.locator(".team-roster")).toHaveText("Joueurs : Xabi Inscrit900001, Xabi Inscrit900002");
+    await expect(page.locator(`.team-contact a[href*="600000999"]`).first()).toBeVisible();
+    await expect(page.locator(`a[href*="600000102"]`)).toHaveCount(0);
+    // Accueil et Classement : les joueurs de la pala.
+    await page.goto("index.html");
+    await attendreChargement(page);
+    await page.locator(".mes-row").click();
+    await expect(page.locator(".mes-equipes .rank-joueurs")).toHaveText("Ane Joueur100005, Bixente Joueur100006");
+    await page.goto("classement.html");
+    await attendreChargement(page);
+    const charlie = page.locator(".rank-item").filter({ has: page.locator(".rank-team", { hasText: /^Charlie\s1$/ }) }).first();
+    await charlie.locator(".rank-row").click();
+    await expect(charlie.locator(".rank-joueurs")).toHaveText("Ane Joueur100005, Bixente Joueur100006");
+  });
+
+  test("Équipes : les engagements en cours en tête, une carte par championnat", async ({ page }) => {
+    await avecInscrits(page);
+    await page.goto("equipe.html");
+    await attendreChargement(page);
+    await expect(cartes(page)).toHaveCount(6);
+    const serie3 = cartes(page).nth(0);
+    await expect(serie3.locator(".badge")).toHaveText("Série 3");
+    await expect(serie3.locator(".poule-head")).toContainText("Engagements en cours");
+    await expect(serie3.locator(".poule-head")).toContainText("Trinquet / P.G Pleine Masculin");
+    // Par ordre alphabétique de nom court, sans rang.
+    await expect(serie3.locator(".rank-team")).toHaveText(["Alpha 4", "Lima 1", "Mike 1"]);
+    await expect(serie3.locator(".rank-pos")).toHaveText(["–", "–", "–"]);
+    await expect(serie3.locator(".rank-row").first()).toHaveAttribute("aria-label", "Alpha 4, inscrite");
+    const xare = cartes(page).nth(1);
+    await expect(xare.locator(".badge")).toHaveText("Série 1");
+    await expect(xare.locator(".poule-head")).toContainText("Engagements en cours");
+    await expect(xare.locator(".poule-head")).toContainText("Xare");
+    await expect(xare.locator(".rank-team")).toHaveText(["Charlie 1"]);
+    // Puis les poules de la pala, comme avant.
+    await expect(cartes(page).nth(2).locator(".poule-head")).toContainText("Poule 1");
+    // Aucun joueur tant qu'on n'a rien touché ; au toucher, les joueurs et la page.
+    await expect(page.locator(".liste-equipes")).not.toContainText("Inscrit9");
+    const mike = ligne(page, serie3, "Mike\\s1");
+    await mike.locator(".rank-row").click();
+    await expect(mike.locator(".rank-nom")).toHaveText("Mike (éq. 1)");
+    await expect(mike.locator(".rank-joueurs")).toHaveText("Xabi Inscrit900013, Xabi Inscrit900014");
+    await expect(mike.locator(`a.contact-btn[href*="600000913"]`).first()).toBeVisible();
+    await mike.getByRole("link", { name: "Voir l'équipe →" }).click();
+    await expect(page).toHaveURL(new RegExp("equipe=" + encodeURIComponent(SERIE3_MIKE).replace(/\|/g, "\\|")));
+  });
+
+  test("Équipes : la pastille Série 3 n'existe qu'avec des équipes de Série 3, active", async ({ page }) => {
+    await page.goto("equipe.html");
+    await attendreChargement(page);
+    await page.locator("#filtersToggle").click();
+    await expect(page.locator("#filterSeries .filter-chip:visible")).toHaveText(["Série 1", "Série 2"]);
+    await page.unroute("**/script.google.com/**");
+    await avecInscrits(page);
+    // Les données gardées ont moins de cinq minutes : la page ne les
+    // redemanderait pas.
+    await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("lidfpb_api_v1:")).forEach((k) => localStorage.removeItem(k)));
+    await page.reload();
+    await attendreChargement(page);
+    if (await page.locator(".filters-body").isHidden()) await page.locator("#filtersToggle").click();
+    const chip = page.locator("#filterSeries .filter-chip[data-serie='3']");
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveClass(/active/);
+    await chip.click();
+    await expect(cartes(page)).toHaveCount(5);
+    await expect(cartes(page).locator(".badge", { hasText: "Série 3" })).toHaveCount(0);
+  });
+
+  test("Parties et Classement : une Série 3 qui apparaît est active", async ({ page }) => {
+    // Une partie de Série 3 publiée, et un choix de séries gardé d'avant.
+    const partie = { ...tables.rencontres[0], oid: "s3-1", "Catégorie": "3", "Poule": "1", club_rec: codeClub(0), equip_rec: "4", club_vis: codeClub(11), equip_vis: "1" };
+    await servirTables(page, { rencontres: (d) => d.concat([partie]) });
+    await page.addInitScript(() => {
+      localStorage.setItem("lidfpb_programme_filters_v1", JSON.stringify({ series: { "1": true, "2": true } }));
+      localStorage.setItem("lidfpb_classement_filters_v1", JSON.stringify({ series: { "1": true, "2": true } }));
+    });
+    await page.goto("programme.html");
+    await attendreChargement(page);
+    await expect(page.locator("#filterSeries .filter-chip[data-serie='3']")).toHaveClass(/active/);
+    await expect(page.locator(".match-item.serie-3")).toHaveCount(1);
+    await page.goto("classement.html");
+    await attendreChargement(page);
+    await expect(page.locator("#filterSeries .filter-chip[data-serie='3']")).toHaveClass(/active/);
+    await expect(page.locator(".poule-card .badge", { hasText: "Série 3" }).first()).toBeVisible();
+  });
+
+  test("la page d'une équipe inscrite : composition, contact, Suivre, pas de calendrier", async ({ page }) => {
+    await avecInscrits(page);
+    await page.goto("equipe.html?equipe=" + encodeURIComponent(SERIE3_MIKE));
+    await attendreChargement(page);
+    await expect(page.locator(".team-name")).toHaveText("Mike (éq. 1)");
+    await expect(page.locator(".team-head .badge")).toHaveText("Série 3");
+    await expect(page.locator(".team-roster")).toHaveText("Joueurs : Xabi Inscrit900013, Xabi Inscrit900014");
+    await expect(page.locator("#results")).toContainText("Calendrier pas encore publié par la ligue.");
+    await expect(page.locator(".bilan")).toHaveCount(0);
+    await expect(page.locator(".team-rang")).toHaveCount(0);
+    await expect(page.locator("#results")).not.toContainText("Prévenir l'équipe");
+    await expect(page.locator("#results")).not.toContainText("Prochaine partie");
+    await page.locator(".suivre-btn").click();
+    await expect(page.locator(".suivre-btn")).toHaveText("★ Suivie");
+    const suivies = await page.evaluate(() => JSON.parse(localStorage.getItem("lidfpb_mes_equipes_v1")));
+    expect(suivies).toEqual([EQUIPE_SUIVIE, SERIE3_MIKE]);
+    // Suivie, elle s'affiche sur l'accueil, calendrier à venir. (Le script
+    // commun réécrit les équipes suivies à chaque page : on le suit.)
+    await page.addInitScript((cles) => localStorage.setItem("lidfpb_mes_equipes_v1", JSON.stringify(cles)), suivies);
+    await page.goto("index.html");
+    await attendreChargement(page);
+    const item = page.locator(".mes-item").filter({ hasText: "Mike 1" });
+    await expect(item).toHaveClass(/serie-3/);
+    await expect(item.locator(".rank-pos")).toHaveText("–");
+    await expect(item.locator(".mes-quand")).toHaveText("calendrier à venir");
+    await item.locator(".mes-row").click();
+    await expect(item.locator(".mes-info")).toHaveText("Inscrite, calendrier pas encore publié · Série 3");
+    await expect(item.locator(".rank-joueurs")).toHaveText("Xabi Inscrit900013, Xabi Inscrit900014");
+  });
+
+  test("mode organisateur : seule « Perso » s'adresse à une équipe inscrite", async ({ page }) => {
+    await avecInscrits(page);
+    await page.goto("equipe.html?orga");
+    await attendreChargement(page);
+    const mike = ligne(page, cartes(page).nth(0), "Mike\\s1");
+    const choix = page.locator(".communication-choix button");
+    await expect(choix).toHaveText(["Prochaine partie", "Perso"]);
+    await expect(mike.locator(".contact-message")).toBeHidden();
+    await choix.filter({ hasText: "Perso" }).click();
+    await expect(mike.locator(".contact-message")).toBeVisible();
+  });
+});
+
+test("Équipes : engagements indisponibles, la liste le dit", async ({ page }) => {
+  await page.route("**/script.google.com/**", (route) => {
+    if (new URL(route.request().url()).searchParams.get("table") !== "engagements") return route.fallback();
+    route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" },
+      body: JSON.stringify({ error: "délai dépassé" }) });
+  });
+  await page.goto("equipe.html");
+  await attendreChargement(page);
+  await expect(page.locator(".liste-note")).toHaveText(/Les engagements n'ont pas pu être chargés/);
+  await expect(page.locator(".liste-equipes .poule-card")).toHaveCount(4);
+});

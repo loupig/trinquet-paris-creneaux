@@ -34,7 +34,7 @@ Le changement est livré en trois lots, chacun utile seul.
 
 **Lot 3. Quand aucun championnat n'est en cours**
 - L'accueil remplace le bloc de la semaine par une carte « Aucun championnat en cours ». Elle donne les championnats dont les engagements sont en cours, avec un lien vers les équipes inscrites, puis le palmarès de la saison terminée.
-- La barre d'onglets se réduit à **Accueil** et **Équipes**. Parties, Classement et Créneaux restent ouvertes à qui en a l'adresse, ou le lien du palmarès. L'onglet de la page consultée reste toujours affiché. Sans données en mémoire (première visite), les cinq onglets s'affichent.
+- La barre d'onglets se réduit à **Accueil**, **Équipes** et **Créneaux**. Parties et Classement restent ouvertes à qui en a l'adresse, ou le lien du palmarès. L'onglet de la page consultée reste toujours affiché. Sans données en mémoire (première visite), les cinq onglets s'affichent.
 - **BREAKING (navigation)** : la barre n'a plus toujours cinq entrées.
 
 ## Capabilities
@@ -74,5 +74,5 @@ Le changement est livré en trois lots, chacun utile seul.
 
 1. **Les joueurs cherchent leur équipe pendant les inscriptions.** On le saura par les retours des responsables après le partage de la page Équipes, faute de statistiques sur le site.
 2. **Masquer les championnats terminés ne gêne personne.** Si plusieurs joueurs demandent où est passé le classement de la Série 1, on les rendra visibles par défaut et repliés.
-3. **Deux onglets suffisent entre deux saisons.** Le lien du palmarès sur l'accueil doit suffire pour revoir les résultats.
-4. **La règle des 30 jours convient aux championnats sans finale.** À confirmer pour le format du Xare.
+3. **Trois onglets suffisent entre deux saisons.** Le lien du palmarès sur l'accueil doit suffire pour revoir les résultats.
+4. **La règle des 30 jours convient aux championnats sans finale.** Retenue le 9 décembre ; le format du Xare (avec ou sans finale) reste inconnu, la règle le couvre dans les deux cas.
