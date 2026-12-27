@@ -972,7 +972,7 @@
     <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème / suggestion</a></p>
     <p>Développé par <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a></p>
     <p class="pied-orga" id="piedOrga"><a href="equipe.html?orga">Mode organisateur</a></p>
-    <p>Version 2026.12.27</p>
+    <p>Version 2026.12.27.2</p>
   </footer>
 </main>
 
@@ -1219,7 +1219,7 @@
   function buildEngagementsIndex(engagementsData) {
     var index = {};
     (engagementsData || []).forEach(function (e) {
-      var key = [String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
+      var key = [String(e["Spécialité"] || "").trim(), String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
       var licences = LICENCE_COLUMNS
         .map(function (col) { return normalizeLicence(e[col]); })
         .filter(function (v) { return v; });
@@ -1232,21 +1232,21 @@
     return index;
   }
 
-  function engagementDe(joinCtx, clubCode, categorie, equipe) {
+  function engagementDe(joinCtx, spec, clubCode, categorie, equipe) {
     var numeroClub = joinCtx.numeroClubMap[String(clubCode || "").trim()];
     if (!numeroClub) return null;
-    return joinCtx.engagementsIndex[[numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|")] || null;
+    return joinCtx.engagementsIndex[[String(spec || "").trim(), numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|")] || null;
   }
 
-  function getRoster(joinCtx, clubCode, categorie, equipe) {
-    var entry = engagementDe(joinCtx, clubCode, categorie, equipe);
+  function getRoster(joinCtx, spec, clubCode, categorie, equipe) {
+    var entry = engagementDe(joinCtx, spec, clubCode, categorie, equipe);
     if (!entry || !entry.licences.length) return null;
     var noms = entry.licences.map(function (l) { return joinCtx.licenceMap[l]; }).filter(function (n) { return !!n; });
     return noms.length ? noms : null;
   }
 
-  function getContact(joinCtx, clubCode, categorie, equipe) {
-    var entry = engagementDe(joinCtx, clubCode, categorie, equipe);
+  function getContact(joinCtx, spec, clubCode, categorie, equipe) {
+    var entry = engagementDe(joinCtx, spec, clubCode, categorie, equipe);
     if (!entry || !entry.tel) return null;
     return { responsable: entry.responsable, tel: entry.tel };
   }
@@ -1308,8 +1308,8 @@
           numero: String(equipe || "").trim(),
           clubCode: String(club || "").trim(),
           poule: "",
-          roster: getRoster(joinCtx, club, cat, equipe),
-          contact: getContact(joinCtx, club, cat, equipe),
+          roster: getRoster(joinCtx, spec, club, cat, equipe),
+          contact: getContact(joinCtx, spec, club, cat, equipe),
           matches: []
         };
       }

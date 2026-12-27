@@ -3321,3 +3321,99 @@ test.describe("Thème sombre", () => {
     expect(audit.fondsBlancs, "blocs restés blancs").toEqual([]);
   });
 });
+
+test.describe("Même club, même série, même numéro : une équipe en pala et une en Xare", () => {
+  const JOUEURS_PALA = "Ane Joueur100005, Bixente Joueur100006";
+  const JOUEURS_XARE = "Xabi Xare900001, Xabi Xare900002";
+  const TEL_PALA = "600000102";
+  const TEL_XARE = "600000999";
+  const CHARLIE_XARE = "6|1|3750003|1";
+
+  const dimancheProchain = () => {
+    const d = new Date();
+    d.setDate(d.getDate() + 7 - d.getDay());
+    return String(d.getDate()).padStart(2, "0") + String(d.getMonth() + 1).padStart(2, "0") + d.getFullYear();
+  };
+  const partie = (oid, spec, heure) => ({
+    ...tables.rencontres[0], oid, "Spécialité": spec, "Catégorie": "1", "Phase": "1", "Poule": "1",
+    club_rec: codeClub(2), equip_rec: "1", club_vis: codeClub(3), equip_vis: "1",
+    date_renc: dimancheProchain(), heure_renc: heure, score_cr: "", score_cv: ""
+  });
+  const engagementXare = {
+    "Spécialité": "6", "Numéro club": "03-750-003", "Catégorie": "1", "Equipe": "1", "Poule": "1",
+    "Licence&nbsp;1": "900001", "Licence&nbsp;2": "900002",
+    "Responsable": "Responsable Xare", "Tél1. Resp.": "0" + TEL_XARE
+  };
+  const licencieXare = (l) => ({ "Numéro club": "03-750-003", "Licence": l, "nom": "Xare" + l, "prenom": "Xabi" });
+
+  test.beforeEach(({ page }) => servirTables(page, {
+    rencontres: () => [partie("pala", "2", "1400"), partie("xare", "6", "1500")],
+    engagements: (d) => d.concat([engagementXare]),
+    licencies: (d) => d.concat(["900001", "900002"].map(licencieXare))
+  }));
+
+  for (const [nom, cle, joueurs, tel, autreTel] of [
+    ["pala", EQUIPE_SUIVIE, JOUEURS_PALA, TEL_PALA, TEL_XARE],
+    ["Xare", CHARLIE_XARE, JOUEURS_XARE, TEL_XARE, TEL_PALA]
+  ]) {
+    test(`Équipes : l'équipe de ${nom} a ses joueurs et son responsable`, async ({ page }) => {
+      await page.goto("equipe.html?equipe=" + encodeURIComponent(cle));
+      await attendreChargement(page);
+      await expect(page.locator(".team-roster")).toHaveText("Joueurs : " + joueurs);
+      await expect(page.locator(`.team-contact a[href*="${tel}"]`).first()).toBeVisible();
+      await expect(page.locator(`a[href*="${autreTel}"]`)).toHaveCount(0);
+    });
+
+    test(`Report : la partie de ${nom} s'adresse à son responsable`, async ({ page }) => {
+      await page.goto("report.html?oid=" + nom.toLowerCase());
+      await attendreChargement(page);
+      await expect(page.locator(`.propose-team a[href*="${tel}"]`).first()).toBeVisible();
+      await expect(page.locator(`a[href*="${autreTel}"]`)).toHaveCount(0);
+    });
+
+    test(`Accueil : l'équipe de ${nom} suivie montre ses joueurs`, async ({ page }) => {
+      await page.addInitScript((c) => localStorage.setItem("lidfpb_mes_equipes_v1", JSON.stringify([c])), cle);
+      await page.goto("index.html");
+      await attendreChargement(page);
+      await page.locator(".mes-row").click();
+      await expect(page.locator(".mes-equipes .rank-joueurs")).toHaveText(joueurs);
+    });
+  }
+
+  test("Accueil : chaque partie de la semaine a ses joueurs", async ({ page }) => {
+    await page.goto("index.html");
+    await attendreChargement(page);
+    const parties = page.locator("#vue-ici .match-item");
+    await expect(parties.nth(0).locator(".roster-line").first()).toContainText(JOUEURS_PALA);
+    await expect(parties.nth(1).locator(".roster-line").first()).toContainText(JOUEURS_XARE);
+  });
+
+  test("Parties : chaque partie a ses joueurs et son responsable", async ({ page }) => {
+    await page.goto("programme.html");
+    await attendreChargement(page);
+    const parties = page.locator(".match-item");
+    for (const [i, joueurs, tel, autreTel] of [[0, JOUEURS_PALA, TEL_PALA, TEL_XARE], [1, JOUEURS_XARE, TEL_XARE, TEL_PALA]]) {
+      await expect(parties.nth(i).locator(".roster-line").first()).toContainText(joueurs);
+      await expect(parties.nth(i).locator(`a[href*="${tel}"]`)).not.toHaveCount(0);
+      await expect(parties.nth(i).locator(`a[href*="${autreTel}"]`)).toHaveCount(0);
+    }
+  });
+
+  test("Classement : chaque équipe a ses joueurs", async ({ page }) => {
+    await page.goto("classement.html");
+    await attendreChargement(page);
+    const charlies = page.locator(".rank-item").filter({ has: page.locator(".rank-team", { hasText: /^Charlie\s1$/ }) });
+    await expect(charlies).toHaveCount(2);
+    await expect(charlies.nth(0).locator(".rank-joueurs")).toHaveText(JOUEURS_PALA);
+    await expect(charlies.nth(1).locator(".rank-joueurs")).toHaveText(JOUEURS_XARE);
+  });
+
+  test("Créneaux : chaque partie a ses joueurs", async ({ page }) => {
+    await page.goto("creneaux.html");
+    await attendreChargement(page);
+    const details = page.locator(".slot-detail").filter({ hasText: "Charlie" });
+    await expect(details).toHaveCount(2);
+    await expect(details.nth(0)).toContainText(JOUEURS_PALA);
+    await expect(details.nth(1)).toContainText(JOUEURS_XARE);
+  });
+});
