@@ -8,7 +8,7 @@ Le [README](README.md) décrit les pages et la configuration, les specs de
 
 ## Vérifier avant de dire « fini »
 
-- `npm test` : syntaxe du JS de chaque page, puis les pages dans Chromium
+- `npm test` : syntaxe du JS de chaque page, linter, puis les pages dans Chromium
   sur données fictives. Montrer la sortie, pas seulement le résultat.
 - Une fonctionnalité nouvelle ajoute son scénario dans `tests/pages.spec.mjs`.
 - Un changement visible : capture sur écran de téléphone (Pixel 7, comme les
@@ -27,7 +27,11 @@ fusionne jamais.
 
 ## Conventions
 
-- Tout en français : interface, commentaires, commits, specs.
+- Tout en français : interface, commits, specs.
+- Pas de commentaire dans le code (JS, CSS, HTML), sauf s'il contient une
+  URL : corriger le code plutôt que l'expliquer. `npm run lint` le vérifie ;
+  après avoir retiré des commentaires existants, `npm run lint:reduire`.
+  Ne jamais augmenter `eslint-suppressions.json`.
 - Chaque page est autonome (CSS et JS inline), sans dépendance ni build.
   Les constantes dupliquées (`PTS_VICTOIRE`, `PHASE_POULES`,
   `QUALIFIES_PAR_POULE`, `FIN_DE_POULE`, `CLUBS_ABREGES`…) restent identiques

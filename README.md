@@ -134,6 +134,12 @@ lance donc sur chaque PR, et à chaque push sur `main` :
 
 - **la syntaxe** du JavaScript de chaque page, compilé sans être exécuté
   ([`tests/syntaxe.mjs`](tests/syntaxe.mjs)) ;
+- **aucun nouveau commentaire** dans le JavaScript, le CSS et le HTML, sauf
+  s'il contient une URL : le code se corrige, il ne s'explique pas (règle
+  ESLint [`lint/aucun-commentaire.mjs`](lint/aucun-commentaire.mjs)). Les
+  commentaires antérieurs à la règle sont comptés par fichier dans
+  `eslint-suppressions.json` : ce nombre ne peut que baisser. Après en avoir
+  retiré, `npm run lint:reduire` le met à jour ;
 - **les pages** dans Chromium, sur un écran de téléphone, avec des données
   fictives servies à la place de l'API ([`tests/donnees.mjs`](tests/donnees.mjs),
   clubs et joueurs inventés) : chaque page s'ouvre sans erreur JavaScript ni
