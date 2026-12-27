@@ -792,7 +792,7 @@
     <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème / suggestion</a></p>
     <p>Développé par <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a></p>
     <p class="pied-orga" id="piedOrga"><a href="programme.html?orga">Mode organisateur</a></p>
-    <p>Version 2026.12.27</p>
+    <p>Version 2026.12.27.2</p>
   </footer>
 </main>
 
@@ -1140,7 +1140,7 @@
   function buildEngagementsIndex(engagementsData) {
     var index = {};
     (engagementsData || []).forEach(function (e) {
-      var key = [String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
+      var key = [String(e["Spécialité"] || "").trim(), String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
       var licences = LICENCE_COLUMNS
         .map(function (col) { return normalizeLicence(e[col]); })
         .filter(function (v) { return v; });
@@ -1153,10 +1153,10 @@
     return index;
   }
 
-  function getRoster(engagementsIndex, licenceMap, numeroClubMap, clubCode, categorie, equipe) {
+  function getRoster(engagementsIndex, licenceMap, numeroClubMap, spec, clubCode, categorie, equipe) {
     var numeroClub = numeroClubMap[clubCode];
     if (!numeroClub) return null;
-    var key = [numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|");
+    var key = [String(spec || "").trim(), numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|");
     var entry = engagementsIndex[key];
     if (!entry || !entry.licences.length) return null;
     return entry.licences
@@ -1164,10 +1164,10 @@
       .filter(function (nom) { return !!nom; });
   }
 
-  function getContact(engagementsIndex, numeroClubMap, clubCode, categorie, equipe) {
+  function getContact(engagementsIndex, numeroClubMap, spec, clubCode, categorie, equipe) {
     var numeroClub = numeroClubMap[clubCode];
     if (!numeroClub) return null;
-    var key = [numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|");
+    var key = [String(spec || "").trim(), numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|");
     var entry = engagementsIndex[key];
     if (!entry || !entry.tel) return null;
     return { responsable: entry.responsable, tel: entry.tel };
@@ -1221,15 +1221,15 @@
         officielRec: clubLabelOfficiel(clubMap, row.club_rec, row.equip_rec),
         officielVis: clubLabelOfficiel(clubMap, row.club_vis, row.equip_vis),
         poule: poule,
-        rosterRec: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, row.club_rec, catRaw, row.equip_rec),
-        rosterVis: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, row.club_vis, catRaw, row.equip_vis),
+        rosterRec: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, specRaw, row.club_rec, catRaw, row.equip_rec),
+        rosterVis: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, specRaw, row.club_vis, catRaw, row.equip_vis),
         clubRec: String(row.club_rec || "").trim(),
         clubVis: String(row.club_vis || "").trim(),
         equipRec: String(row.equip_rec || "").trim(),
         equipVis: String(row.equip_vis || "").trim(),
         competRaw: competRaw,
-        contactRec: getContact(joinCtx.engagementsIndex, joinCtx.numeroClubMap, row.club_rec, catRaw, row.equip_rec),
-        contactVis: getContact(joinCtx.engagementsIndex, joinCtx.numeroClubMap, row.club_vis, catRaw, row.equip_vis),
+        contactRec: getContact(joinCtx.engagementsIndex, joinCtx.numeroClubMap, specRaw, row.club_rec, catRaw, row.equip_rec),
+        contactVis: getContact(joinCtx.engagementsIndex, joinCtx.numeroClubMap, specRaw, row.club_vis, catRaw, row.equip_vis),
         lieu: String(row.lieu_renc || "").trim() || LIEU_INCONNU,
         phaseRaw: phaseRaw || "?",
         meta: meta,

@@ -828,7 +828,7 @@
 
   <footer>
     <p><a href="decouvrir.html">Présenter le site à un joueur</a></p>
-    <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème</a> · <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a> · Version 2026.12.27</p>
+    <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème</a> · <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a> · Version 2026.12.27.2</p>
   </footer>
 </main>
 
@@ -1023,13 +1023,13 @@
     });
     var parEquipe = {};
     (engagements || []).forEach(function (e) {
-      var cle = [String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
+      var cle = [String(e["Spécialité"] || "").trim(), String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
       var licences = LICENCE_COLUMNS.map(function (col) { return normalizeLicence(e[col]); }).filter(Boolean);
       if (licences.length) parEquipe[cle] = licences;
     });
-    return function (club, categorie, equipe) {
+    return function (spec, club, categorie, equipe) {
       var numero = numeroClub[String(club || "").trim()];
-      var licences = numero && parEquipe[[numero, String(categorie || "").trim(), String(equipe || "").trim()].join("|")];
+      var licences = numero && parEquipe[[String(spec || "").trim(), numero, String(categorie || "").trim(), String(equipe || "").trim()].join("|")];
       var liste = (licences || []).map(function (l) { return noms[l]; }).filter(Boolean);
       return liste.length ? liste : null;
     };
@@ -1412,7 +1412,7 @@
                              : clubCourt(clubMap, prochaine.clubRec, prochaine.equipRec);
       }
       return {
-        cle: cle, cat: t.cat, serieLabel: t.serieLabel,
+        cle: cle, spec: t.spec, cat: t.cat, serieLabel: t.serieLabel,
         court: clubCourt(clubMap, t.clubCode, t.numero),
         rang: r && r.rang ? (rangEnClair(r.rang) + " sur " + r.taille + ", poule " + t.poule) : null,
         rangNum: r && r.rang ? r.rang : null,
@@ -1596,7 +1596,7 @@
       info.appendChild(document.createTextNode(" · " + s.serieLabel + " · " + (s.prochaine ? "prochaine partie " + prochaine : prochaine)));
       plus.appendChild(info);
       if (joueurs) {
-        var noms = joueurs(s.clubCode, s.cat, s.numero);
+        var noms = joueurs(s.spec, s.clubCode, s.cat, s.numero);
         var ligne = el("div", { class: "rank-joueurs" + (noms ? "" : " inconnus") });
         ligne.innerHTML = SVG_JOUEURS;
         ligne.appendChild(el("span", { text: noms ? noms.join(", ") : "Composition non déclarée à la ligue" }));
@@ -1647,7 +1647,7 @@
       var href = lienEquipe(m.spec, m.cat, cote[1], cote[2]);
       ligne.appendChild(href ? el("a", { class: "lien-equipe", href: href, text: cote[0] }) : document.createTextNode(cote[0]));
       if (!clubFictif(cote[1])) {
-        var noms = joueurs ? joueurs(cote[1], m.cat, cote[2]) : null;
+        var noms = joueurs ? joueurs(m.spec, cote[1], m.cat, cote[2]) : null;
         ligne.appendChild(el("span", { class: "roster-noms", text: " : " + (noms ? noms.join(", ") : "composition non disponible") }));
       }
       detail.appendChild(ligne);

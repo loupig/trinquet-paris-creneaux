@@ -837,7 +837,7 @@
   <footer>
     <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème / suggestion</a></p>
     <p>Développé par <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a></p>
-    <p>Version 2026.12.27</p>
+    <p>Version 2026.12.27.2</p>
   </footer>
 </main>
 
@@ -1147,7 +1147,7 @@
   function buildEngagementsIndex(engagementsData) {
     var index = {};
     (engagementsData || []).forEach(function (e) {
-      var key = [String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
+      var key = [String(e["Spécialité"] || "").trim(), String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
       var licences = LICENCE_COLUMNS
         .map(function (col) { return normalizeLicence(e[col]); })
         .filter(function (v) { return v; });
@@ -1156,10 +1156,10 @@
     return index;
   }
 
-  function getRoster(engagementsIndex, licenceMap, numeroClubMap, clubCode, categorie, equipe) {
+  function getRoster(engagementsIndex, licenceMap, numeroClubMap, spec, clubCode, categorie, equipe) {
     var numeroClub = numeroClubMap[clubCode];
     if (!numeroClub) return null;
-    var key = [numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|");
+    var key = [String(spec || "").trim(), numeroClub, String(categorie || "").trim(), String(equipe || "").trim()].join("|");
     var licences = engagementsIndex[key];
     if (!licences) return null;
     return licences
@@ -1193,6 +1193,7 @@
       var labelRec = clubLabel(clubMap, row.club_rec, row.equip_rec);
       var labelVis = clubLabel(clubMap, row.club_vis, row.equip_vis);
       var label = labelRec + " vs " + labelVis;
+      var specRaw = String(row["Spécialité"] || "").trim();
       var catRaw = String(row["Catégorie"] || "").trim();
       var serie = SERIE_LABELS[catRaw] || ("Cat. " + (catRaw || "?"));
       var serieClass = "serie" + (/^\d+$/.test(catRaw) ? ("-" + catRaw) : "");
@@ -1205,8 +1206,8 @@
           label: label,
           labelRec: labelRec,
           labelVis: labelVis,
-          rosterRec: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, row.club_rec, catRaw, row.equip_rec),
-          rosterVis: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, row.club_vis, catRaw, row.equip_vis),
+          rosterRec: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, specRaw, row.club_rec, catRaw, row.equip_rec),
+          rosterVis: getRoster(joinCtx.engagementsIndex, joinCtx.licenceMap, joinCtx.numeroClubMap, specRaw, row.club_vis, catRaw, row.equip_vis),
           serie: serie,
           serieClass: serieClass,
           meta: meta,

@@ -1076,7 +1076,7 @@
   <footer>
     <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème / suggestion</a></p>
     <p>Développé par <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a></p>
-    <p>Version 2026.12.27</p>
+    <p>Version 2026.12.27.2</p>
   </footer>
 </main>
 
@@ -1263,13 +1263,13 @@
     });
     var parEquipe = {};
     (engagements || []).forEach(function (e) {
-      var cle = [String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
+      var cle = [String(e["Spécialité"] || "").trim(), String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
       var licences = LICENCE_COLUMNS.map(function (col) { return normalizeLicence(e[col]); }).filter(Boolean);
       if (licences.length) parEquipe[cle] = licences;
     });
-    return function (club, categorie, equipe) {
+    return function (spec, club, categorie, equipe) {
       var numero = numeroClub[String(club || "").trim()];
-      var licences = numero && parEquipe[[numero, String(categorie || "").trim(), String(equipe || "").trim()].join("|")];
+      var licences = numero && parEquipe[[String(spec || "").trim(), numero, String(categorie || "").trim(), String(equipe || "").trim()].join("|")];
       var liste = (licences || []).map(function (l) { return noms[l]; }).filter(Boolean);
       return liste.length ? liste : null;
     };
@@ -1515,7 +1515,7 @@
     var plus = el("div", { class: "rank-plus" + (teinte ? " teinte-" + teinte : ""), id: idPlus });
     plus.appendChild(el("div", { class: "rank-nom", text: team.nomOfficiel }));
     if (lastData && lastData.joueurs) {
-      var noms = lastData.joueurs(team.clubCode, team.cat, team.numero);
+      var noms = lastData.joueurs(team.spec, team.clubCode, team.cat, team.numero);
       var joueurs = el("div", { class: "rank-joueurs" + (noms ? "" : " inconnus") });
       joueurs.innerHTML = SVG_JOUEURS;
       joueurs.appendChild(el("span", { text: noms ? noms.join(", ") : "Composition non déclarée à la ligue" }));
