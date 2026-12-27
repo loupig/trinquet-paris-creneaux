@@ -5,7 +5,6 @@
   "scripts": {
     "test": "npm run test:syntaxe && npm run lint && npm run test:lint && npm run test:pages",
     "lint": "eslint .",
-    "lint:reduire": "eslint . --prune-suppressions",
     "test:lint": "node --test tests/aucun-commentaire.test.mjs",
     "test:syntaxe": "node tests/syntaxe.mjs",
     "test:pages": "playwright test"

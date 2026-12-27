@@ -29,9 +29,9 @@ fusionne jamais.
 
 - Tout en français : interface, commits, specs.
 - Pas de commentaire dans le code (JS, CSS, HTML), sauf s'il contient une
-  URL : corriger le code plutôt que l'expliquer. `npm run lint` le vérifie ;
-  après avoir retiré des commentaires existants, `npm run lint:reduire`.
-  Ne jamais augmenter `eslint-suppressions.json`.
+  URL : corriger le code plutôt que l'expliquer. `npm run lint` le vérifie.
+  Un pourquoi que le code ne peut pas porter va dans la spec de la page, ou
+  dans « Pièges connus » du README si c'est une contrainte technique.
 - Chaque page est autonome (CSS et JS inline), sans dépendance ni build.
   Les constantes dupliquées (`PTS_VICTOIRE`, `PHASE_POULES`,
   `QUALIFIES_PAR_POULE`, `FIN_DE_POULE`, `CLUBS_ABREGES`…) restent identiques

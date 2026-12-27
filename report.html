@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Report d'une partie — LIDFPB</title>
-<!-- Aperçu de partage : la même carte que Découvrir, quel que soit le lien
-     envoyé (spec decouvrir). Sans og:url, le lien ouvre bien cette page. -->
 <meta name="description" content="Votre prochaine partie, votre rang de poule et les créneaux libres du Trinquet Paris, repris chaque heure du site de la ligue. Gratuit, sans compte, sur votre téléphone.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -21,11 +19,6 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1f1f1f">
 <script>
-  // Thème clair ou sombre (spec apparence) : le téléphone décide, sauf choix
-  // fait avec le bouton soleil/lune de l'en-tête, gardé sur l'appareil.
-  // Revenir au thème du téléphone efface le choix : le site le suit de
-  // nouveau. Posé avant l'affichage pour ne jamais montrer l'autre thème un
-  // instant. Même script dans chaque page.
   (function () {
     var CLE = "lidfpb_theme_v1";
     var LUNE = '<svg viewBox="0 0 256 256" fill="currentColor" width="19" height="19" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg>';
@@ -37,7 +30,6 @@
     function themeDe(meta) { return /dark/.test(meta.media) ? "sombre" : "clair"; }
     for (var i = 0; i < metas.length; i++) barre[themeDe(metas[i])] = metas[i].getAttribute("content");
     var choisi = null;
-    // Sans stockage, le choix fait sur cette page reste en mémoire.
     function lire() {
       try { var v = localStorage.getItem(CLE); return v === "clair" || v === "sombre" ? v : null; }
       catch (e) { return choisi; }
@@ -47,9 +39,7 @@
     function appliquer() {
       if (choisi) racine.setAttribute("data-theme", choisi === "sombre" ? "dark" : "light");
       else racine.removeAttribute("data-theme");
-      // Barre du navigateur : la couleur du thème affiché, quel que soit le téléphone.
       for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", barre[choisi || themeDe(metas[i])]);
-      // Le compteur recalcule ses couleurs d'équipe sur le thème affiché.
       document.dispatchEvent(new Event("lidfpb-theme"));
       var bouton = document.getElementById("themeBtn");
       if (!bouton) return;
@@ -67,14 +57,13 @@
         choisi = voulu === systeme() ? null : voulu;
         try {
           if (choisi) localStorage.setItem(CLE, choisi); else localStorage.removeItem(CLE);
-        } catch (e) { /* pas gardé : vaut pour cette page */ }
+        } catch (e) { }
         appliquer();
       });
       appliquer();
     });
     if (mq && mq.addEventListener) mq.addEventListener("change", appliquer);
     else if (mq && mq.addListener) mq.addListener(appliquer);
-    // Choix changé ailleurs : page revenue par le bouton Retour, ou autre onglet.
     function relire() { choisi = lire(); appliquer(); }
     window.addEventListener("pageshow", function (e) { if (e.persisted) relire(); });
     window.addEventListener("storage", function (e) { if (e.key === CLE || e.key === null) relire(); });
@@ -87,8 +76,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* Manrope hébergée avec le site, comme Découvrir : aucune requête vers un
-     tiers. Licence OFL dans fonts/OFL.txt. */
   @font-face {
     font-family: "Manrope";
     font-style: normal;
@@ -127,8 +114,6 @@
     --vert: #009B48;
     --sur-accent: #fff;
   }
-  /* Thème sombre : suit le téléphone, sauf thème clair choisi sur le site (spec apparence). Mêmes
-     valeurs dans chaque page qui porte ces variables. */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
@@ -160,7 +145,6 @@
       --sur-accent: #181818;
     }
   }
-  /* Thème sombre choisi sur le site : mêmes valeurs que le bloc ci-dessus. */
   :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #181818;
@@ -193,9 +177,6 @@
 
   * { box-sizing: border-box; }
 
-  /* États communs : focus visible au clavier, appui marqué, survol sur
-     ordinateur. Courbe de Découvrir : 300 ms pour les couleurs, 500 ms pour
-     le mouvement. */
   a, button, summary, select, input, textarea, label {
     transition: color 300ms var(--ease), background-color 300ms var(--ease),
       border-color 300ms var(--ease), opacity 300ms var(--ease), transform 500ms var(--ease);
@@ -207,15 +188,10 @@
   }
   @media (prefers-reduced-motion: reduce) {
     button:not(:disabled):active { transform: none; }
-    /* Plus de mouvement : les couleurs changent encore, rien ne bouge. */
     a, button, summary, select, input, textarea, label { transition-property: color, background-color, border-color, opacity; }
     svg { transition: none !important; }
   }
 
-  /* Cibles tactiles d'au moins 44 x 44 px : la zone sensible déborde du
-     bouton sans changer son dessin, comme les pastilles du compteur. Pas
-     dans les groupes serrés (puces, icônes de contact) : la zone y mordrait
-     sur le voisin. */
   .ligue-btn, .pill-btn, .icon-btn { position: relative; }
   :is(.ligue-btn, .pill-btn, .icon-btn)::after {
     content: "";
@@ -226,7 +202,6 @@
     right: min(0px, (100% - 44px) / 2);
   }
 
-  /* Lien d'évitement : premier arrêt au clavier, visible au focus seulement. */
   .aller-contenu {
     position: absolute;
     left: 16px;
@@ -240,9 +215,6 @@
     text-decoration: none;
   }
   .aller-contenu:focus { top: calc(16px + env(safe-area-inset-top, 0px)); }
-  /* Le contenu suit directement l'en-tête : y aller ne fait pas défiler la
-     page, ce qui le glisserait sous l'en-tête collant. Le focus, lui, passe
-     bien au contenu. */
   #contenu { scroll-margin-top: 100vh; }
 
   html { scroll-behavior: smooth; }
@@ -266,7 +238,6 @@
     z-index: 40;
     background: var(--card-bg);
     border-bottom: 1px solid var(--border);
-    /* 54px en haut : la place des boutons flottants. */
     padding: 54px 16px 12px;
   }
   header h1 a.home-link { color: inherit; text-decoration: none; }
@@ -275,8 +246,6 @@
     margin: 0;
     font-size: 16px;
     font-weight: 700;
-    /* Dégradé de gauche à droite découpé dans le texte, comme le titre de
-       Découvrir. */
     background: linear-gradient(90deg, var(--titre-de), var(--titre-a));
     -webkit-background-clip: text;
     background-clip: text;
@@ -291,9 +260,6 @@
   header .header-sync a { color: var(--accent); }
   header .header-sync strong { color: var(--text); }
 
-  /* --- Boutons flottants du haut : ligue à gauche, outils à droite.
-     Même recette de verre dépoli que la barre d'onglets du bas, pour que
-     les deux extrémités de l'écran se répondent. --- */
   .header-bar {
     position: fixed;
     top: calc(10px + env(safe-area-inset-top, 0px));
@@ -334,8 +300,6 @@
     font-weight: 700;
   }
   .pill-btn span { line-height: 1; }
-  /* Écrans de 320 px : Rafraîchir en icône seule (son title le nomme), pour
-     que « Site de la ligue » et les trois boutons tiennent sur une ligne. */
   @media (max-width: 339px) { .pill-btn span { display: none; } }
   .icon-btn, .pill-btn {
     justify-content: center;
@@ -361,7 +325,6 @@
   .icon-btn.calc { color: var(--vert); }
   .icon-btn.calc.on { background: #009B48; border-color: #009B48; color: #fff; }
 
-  /* --- Barre d'onglets flottante, verre dépoli facon iOS --- */
   .tab-bar {
     position: fixed;
     left: 12px;
@@ -381,8 +344,6 @@
     z-index: 60;
   }
   .tab-bar a {
-    /* Largeur du libellé, puis le reste partagé : « Classement » tient sur
-       une ligne dès 360 px. */
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
@@ -402,8 +363,6 @@
   }
   .tab-bar a.active { color: var(--accent); background: var(--accent-bg); }
   .tab-bar a:active { opacity: 0.7; }
-  /* Sous 360 px, la barre rogne ses marges pour que les libellés à 12 px
-     tiennent ; rayon des onglets : 24 - 4 = 20 px. */
   @media (max-width: 359px) {
     .tab-bar { left: 6px; right: 6px; padding: 4px; gap: 0; }
     .tab-bar a { padding-left: 0; padding-right: 0; border-radius: 20px; }
@@ -704,7 +663,7 @@
   <footer>
     <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème / suggestion</a></p>
     <p>Développé par <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a></p>
-    <p>Version 2026.11.22</p>
+    <p>Version 2026.12.27</p>
   </footer>
 </main>
 
@@ -725,14 +684,9 @@
 (function () {
   "use strict";
 
-  // ---------------------------------------------------------------
-  // Configuration
-  // ---------------------------------------------------------------
   var API_BASE = "https://script.google.com/macros/s/AKfycbw1s6iOk3L6yHAoFPtXvrZvyIhNHl-2nz5Q6BNDPmTuVAkXfo9nuYivvfyb-KJDtzr_/exec";
   var CACHE_TTL_MS = 5 * 60 * 1000;
 
-  // Marge appliquée quand la phase visée n'a pas de phase suivante dans les
-  // données (finale) ou que l'horizon calculé serait déjà passé.
   var MARGE_SEMAINES = 4;
 
   var SERIE_LABELS = { "1": "Série 1", "2": "Série 2" };
@@ -752,17 +706,11 @@
     "12": "Finale"
   };
 
-  // Grille fixe du trinquet. Clé = Date.getDay() (0=dimanche ... 5=vendredi).
-  // Identique à la constante GRID de creneaux.html : les deux pages doivent
-  // rester cohérentes.
   var GRID = {
-    5: [21, 22],                    // Vendredi
-    0: [14, 15, 16, 17, 20, 21, 22] // Dimanche
+    5: [21, 22],
+    0: [14, 15, 16, 17, 20, 21, 22]
   };
 
-  // Règle large de sécurité : capte "trinquet" + "paris" en excluant
-  // explicitement les autres lieux parisiens homonymes (Cavalerie 75015,
-  // Fronton PB13, Chiquito de Cambo). Copie de la fonction de creneaux.html.
   function matchesTrinquetParis(lieu) {
     if (!lieu) return false;
     var s = lieu.toUpperCase();
@@ -775,9 +723,6 @@
     return true;
   }
 
-  // ---------------------------------------------------------------
-  // Parsing des dates / heures du format LIDFPB (identique à creneaux.html)
-  // ---------------------------------------------------------------
   function parseDateRenc(raw) {
     if (!raw) return null;
     var s = String(raw).trim();
@@ -818,8 +763,6 @@
     return copy;
   }
 
-  // Date "effective" d'une rencontre : si reportée (date_rep renseignée et
-  // différente de date_renc), c'est cette nouvelle date qui compte.
   function effectiveDate(row) {
     var original = parseDateRenc(row.date_renc);
     var reported = parseDateRenc(row.date_rep);
@@ -829,9 +772,6 @@
     return original;
   }
 
-  // ---------------------------------------------------------------
-  // Récupération des données (avec cache navigateur)
-  // ---------------------------------------------------------------
   function buildUrl(table, params) {
     var url = API_BASE + "?table=" + encodeURIComponent(table);
     for (var k in params) {
@@ -840,20 +780,10 @@
     return url;
   }
 
-  // ---------------------------------------------------------------
-  // Cache des appels API
-  // ---------------------------------------------------------------
-  // Le cache est indexé par URL de requête, et donc partagé par les trois
-  // pages du site : passer du programme au report ou aux créneaux libres ne
-  // refait pas les appels déjà faits. Les appels filtrés par lieu de creneaux.html
-  // gardent leurs propres entrées, leur URL n'étant pas la même.
   var API_CACHE_PREFIX = "lidfpb_api_v1:";
 
-  // Les trois caches par page de la version précédente sont devenus inutiles,
-  // et pèsent chacun jusqu'à ~200 Ko dans le navigateur des visiteurs. On les
-  // efface une fois pour toutes au chargement.
   ["lidfpb_trinquet_paris_cache_v1", "lidfpb_programme_cache_v1", "lidfpb_report_cache_v1"].forEach(function (cle) {
-    try { localStorage.removeItem(cle); } catch (e) { /* stockage indisponible : rien à nettoyer */ }
+    try { localStorage.removeItem(cle); } catch (e) { }
   });
 
   function readApiCache(url) {
@@ -862,21 +792,15 @@
       if (!raw) return null;
       var entry = JSON.parse(raw);
       return (entry && entry.json && entry.fetchedAt) ? entry : null;
-    } catch (e) { return null; }   // stockage indisponible ou entrée corrompue
+    } catch (e) { return null; }
   }
 
   function writeApiCache(url, json) {
     try {
       localStorage.setItem(API_CACHE_PREFIX + url, JSON.stringify({ fetchedAt: Date.now(), json: json }));
-    } catch (e) { /* quota dépassé ou stockage désactivé : pas bloquant */ }
+    } catch (e) { }
   }
 
-  // Les deux sources acceptées par fetchLiveData. viaCache note au passage
-  // l'entrée la plus ancienne utilisée, pour pouvoir dater ce qui est affiché.
-  //
-  // viaReseau réutilise une entrée encore fraîche plutôt que de la redemander :
-  // quand deux pages partagent une table, la seconde ne repaie pas l'appel que
-  // la première vient de faire. maxAge à 0 force le vrai rechargement.
   function viaReseau(maxAge) {
     return function (url) {
       var entry = readApiCache(url);
@@ -907,12 +831,6 @@
     });
   }
 
-  // Tant qu'une série a encore une partie de poule sans score, les équipes de
-  // ses phases finales ne sont pas connues : celles que la ligue y inscrit
-  // d'avance sont remplacées par son club fictif « Equipe à désigner », comme
-  // une phase pas encore tirée. Plus de nom, de joueurs ni de contact, et la
-  // partie sort du programme des équipes inscrites à tort. "toutes" sert à
-  // savoir où en sont les poules quand "rencontres" est déjà filtré par lieu.
   var PHASES_A_DESIGNER = ["7", "8", "9", "10", "11", "12"];
   var CLUB_A_DESIGNER = "9998";
 
@@ -935,14 +853,8 @@
   }
 
   function fetchLiveData(source) {
-    // Pas de filtre lieu_renc : le signal "l'équipe joue déjà ce jour-là" doit
-    // voir tous les lieux, y compris Antony. Le filtrage sur le Trinquet Paris
-    // se fait au client, uniquement pour l'occupation des créneaux.
     var rencontresPromise = source(buildUrl("rencontres", {}));
     var clubsPromise = source(buildUrl("clubs", {}));
-    // Les contacts ne servent qu'au message de proposition : si l'appel
-    // échoue, on dégrade en silence (pas de liens) plutôt que de priver la
-    // page de son tableau de créneaux.
     var engagementsPromise = source(buildUrl("engagements", {})).catch(function () { return { data: [] }; });
 
     return Promise.all([rencontresPromise, clubsPromise, engagementsPromise]).then(function (results) {
@@ -965,17 +877,11 @@
     });
   }
 
-  // Signature bon marché des données : après un rafraîchissement, elle évite
-  // de re-rendre la page si rien n'a changé — la source ne se synchronise
-  // qu'une fois par nuit.
   function signature(data) {
     return [data.lastSync, data.rencontres.length, data.clubs.length, data.engagements.length].join("|");
   }
 
 
-  // ---------------------------------------------------------------
-  // Jointures et mise en forme
-  // ---------------------------------------------------------------
   function buildClubMap(clubsData) {
     var map = {};
     (clubsData || []).forEach(function (c) {
@@ -992,9 +898,6 @@
     return map;
   }
 
-  // rencontres utilise un code concaténé ("3750030" = ligue+comité+club),
-  // tandis qu'engagements utilise le format "Numéro club" du site
-  // ("03-750-030"). Cette table fait la conversion entre les deux.
   function buildNumeroClubMap(clubsData) {
     var map = {};
     (clubsData || []).forEach(function (c) {
@@ -1008,9 +911,6 @@
     return map;
   }
 
-  // Clé : "NuméroClub|Catégorie|Equipe" -> responsable déclaré à la ligue.
-  // Contrairement à programme.html, les compositions ne sont pas chargées :
-  // cette page n'affiche aucun nom de joueur.
   function buildContactsIndex(engagementsData) {
     var index = {};
     (engagementsData || []).forEach(function (e) {
@@ -1030,9 +930,6 @@
     return { responsable: entry.responsable, tel: entry.tel };
   }
 
-  // Numéros saisis dans des formats variés ("06 12 34 56 78", parfois avec
-  // indicatif). wa.me exige un format international sans "0" initial ni
-  // séparateurs. Copie de programme.html.
   function normalizePhoneForWhatsapp(raw) {
     var digits = String(raw || "").replace(/\D/g, "");
     if (!digits) return null;
@@ -1042,9 +939,6 @@
     return digits.length >= 8 ? digits : null;
   }
 
-  // "Responsable" est saisi librement par les clubs : on isole le prénom pour
-  // un "Bonjour" moins administratif, en retombant sur la valeur brute dès
-  // qu'elle est ambiguë. Copie de programme.html.
   function prenomDuResponsable(raw) {
     var tokens = String(raw || "").trim().split(/\s+/).filter(function (t) { return !!t; });
     if (!tokens.length) return "";
@@ -1066,15 +960,10 @@
     return cr !== "" && cv !== "";
   }
 
-  // Une équipe est identifiée par son club, son numéro d'équipe ET sa
-  // catégorie : l'équipe 1 d'un club en Série 1 et en Série 2 sont deux
-  // équipes distinctes, comme dans la clé d'engagements.
   function teamKey(club, equipe, categorie) {
     return [String(club || "").trim(), String(equipe || "").trim(), String(categorie || "").trim()].join("|");
   }
 
-  // La rencontre qu'on cherche à reporter, mise en forme pour l'affichage
-  // et pour le calcul des conflits.
   function buildTarget(row, clubMap) {
     var cat = String(row["Catégorie"] || "").trim();
     var phaseRaw = String(row.Phase || "").trim();
@@ -1104,15 +993,6 @@
     };
   }
 
-  // ---------------------------------------------------------------
-  // Calcul des créneaux
-  // ---------------------------------------------------------------
-  // Occupation de la grille du Trinquet Paris. Deux différences avec la
-  // fonction équivalente de creneaux.html :
-  //  - creneaux.html reçoit des lignes déjà filtrées sur le lieu côté API ; ici
-  //    on reçoit tous les lieux, le test matchesTrinquetParis est obligatoire ;
-  //  - la rencontre qu'on cherche à reporter n'occupe pas son propre créneau,
-  //    sinon il s'afficherait "Occupé" au lieu de "Créneau actuel".
   function computeOccupancy(rencontres, today, excludeOid) {
     var occupied = {};
     rencontres.forEach(function (row) {
@@ -1122,23 +1002,16 @@
       var d = effectiveDate(row);
       if (!d || d < today) return;
       var hours = GRID[d.getDay()];
-      if (!hours) return; // pas un jour joué au trinquet
+      if (!hours) return;
 
       var t = parseHeureRenc(row.heure_renc);
-      // Créneau hors grille standard : ne concerne aucune de nos cases,
-      // même convention que creneaux.html.
       if (!t || hours.indexOf(t.hour) === -1) return;
 
-      // Seule l'occupation compte : la page n'affiche plus les rencontres qui
-      // prennent les créneaux, uniquement ce qui reste disponible.
       occupied[dateKey(d) + "|" + t.hour] = true;
     });
     return occupied;
   }
 
-  // Jours où l'une des deux équipes de la rencontre ciblée joue déjà. Aucune
-  // restriction de grille ni de lieu : une partie à Antony un mardi à 20h rend
-  // bien l'équipe indisponible ce jour-là.
   function computeTeamBusyDays(rencontres, keys, excludeOid, clubMap) {
     var busy = {};
     rencontres.forEach(function (row) {
@@ -1160,11 +1033,6 @@
     return busy;
   }
 
-  // Horizon de recherche : de aujourd'hui à la fin de la phase en cours.
-  // Les phases finales se jouant sur une seule journée, et une partie pouvant
-  // être déjà passée, on retombe sur la veille de la phase suivante quand la
-  // fin de phase est derrière nous ; puis sur une marge fixe en dernier
-  // recours (finale, ou données incomplètes).
   function computeHorizon(rencontres, target, today) {
     var spans = {};
     rencontres.forEach(function (row) {
@@ -1204,9 +1072,6 @@
     return dates;
   }
 
-  // Regroupe les dates de la grille par week-end : un Vendredi est associé au
-  // Dimanche qui le suit 2 jours plus tard, pour un affichage en tableau à
-  // deux colonnes. Un jour sans pendant forme un groupe à une colonne.
   function groupIntoWeekends(dates) {
     var groups = [];
     var i = 0;
@@ -1226,9 +1091,6 @@
     return groups;
   }
 
-  // ---------------------------------------------------------------
-  // Rendu
-  // ---------------------------------------------------------------
   var DAY_NAMES = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
   var MONTH_NAMES = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
@@ -1303,8 +1165,6 @@
 
     if (target.lieu) card.appendChild(el("div", { class: "recap-line", text: target.lieu }));
 
-    // Un créneau d'origine hors grille (report déjà négocié à la main) ne
-    // pourra pas être repéré dans le tableau : autant le dire.
     if (target.date && target.hour !== null) {
       var hours = GRID[target.date.getDay()];
       if (!hours || hours.indexOf(target.hour) === -1) {
@@ -1313,9 +1173,6 @@
     }
   }
 
-  // Construit la cellule d'un créneau. Un créneau déjà pris est rendu comme
-  // une case barrée muette, au même titre qu'une heure absente de la grille
-  // ce jour-là : la page répond à "où puis-je aller", pas à "qui joue".
   function buildSlotCell(state) {
     var cell = el("div", { class: "slot-cell " + state });
 
@@ -1348,10 +1205,6 @@
     if (cell) cell.classList.toggle("open", !detail.hidden);
   }
 
-  // Dates proposables dans le message : uniquement les créneaux libres des
-  // jours où aucune des deux équipes ne joue déjà (les cases "warn" du
-  // tableau sont volontairement exclues, on ne propose pas une date qu'il
-  // faudra retirer ensuite). Le créneau actuel n'est pas une proposition.
   function computeFreeDates(dates, occupied, busyDays, target) {
     var currentKey = (target.date && target.hour !== null) ? (dateKey(target.date) + "|" + target.hour) : null;
     var libres = [];
@@ -1367,17 +1220,12 @@
     return libres;
   }
 
-  // Au-delà, le message devient illisible sur un téléphone : les dates
-  // suivantes restent visibles dans le tableau de la page.
   var MAX_DATES_MESSAGE = 6;
 
   function formatDateSansAnnee(d) {
     return DAY_NAMES[d.getDay()] + " " + d.getDate() + " " + MONTH_NAMES[d.getMonth()];
   }
 
-  // Lien vers cette même page, en absolu : le message part chez un tiers qui
-  // n'a aucun contexte. Construit depuis l'adresse courante plutôt qu'écrit
-  // en dur, pour rester valide quel que soit l'hébergement.
   function reportUrl(oid) {
     if (!oid) return null;
     try {
@@ -1387,8 +1235,6 @@
     }
   }
 
-  // Message de proposition prérempli, adressé au responsable de "side".
-  // Chaque élément absent des données de la ligue est simplement omis.
   function buildProposalMessage(target, side, libres) {
     var resp = prenomDuResponsable((side.contact && side.contact.responsable) || "");
 
@@ -1428,8 +1274,6 @@
     return blocs.join("\n\n");
   }
 
-  // Pictogrammes SVG inline (pas de dépendance externe), identiques à
-  // programme.html pour que les 3 canaux se reconnaissent d'une page à l'autre.
   var ICON_SVG_WHATSAPP = '<svg viewBox="0 0 256 256" fill="currentColor" width="16" height="16"><path d="M187.58,144.84l-32-16a8,8,0,0,0-8,.5l-14.69,9.8a40.55,40.55,0,0,1-16-16l9.8-14.69a8,8,0,0,0,.5-8l-16-32A8,8,0,0,0,104,64a40,40,0,0,0-40,40,88.1,88.1,0,0,0,88,88,40,40,0,0,0,40-40A8,8,0,0,0,187.58,144.84ZM152,176a72.08,72.08,0,0,1-72-72A24,24,0,0,1,99.29,80.46l11.48,23L101,118a8,8,0,0,0-.73,7.51,56.47,56.47,0,0,0,30.15,30.15A8,8,0,0,0,138,155l14.61-9.74,23,11.48A24,24,0,0,1,152,176ZM128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z"/></svg>';
   var ICON_SVG_SMS = '<svg viewBox="0 0 256 256" fill="currentColor" width="16" height="16"><path d="M216,48H40A16,16,0,0,0,24,64V224a15.85,15.85,0,0,0,9.24,14.5A16.13,16.13,0,0,0,40,240a15.89,15.89,0,0,0,10.25-3.78l.09-.07L83,208H216a16,16,0,0,0,16-16V64A16,16,0,0,0,216,48ZM40,224h0ZM216,192H80a8,8,0,0,0-5.23,1.95L40,224V64H216ZM88,112a8,8,0,0,1,8-8h64a8,8,0,0,1,0,16H96A8,8,0,0,1,88,112Zm0,32a8,8,0,0,1,8-8h64a8,8,0,1,1,0,16H96A8,8,0,0,1,88,144Z"/></svg>';
   var ICON_SVG_TEL = '<svg viewBox="0 0 256 256" fill="currentColor" width="16" height="16"><path d="M222.37,158.46l-47.11-21.11-.13-.06a16,16,0,0,0-15.17,1.4,8.12,8.12,0,0,0-.75.56L134.87,160c-15.42-7.49-31.34-23.29-38.83-38.51l20.78-24.71c.2-.25.39-.5.57-.77a16,16,0,0,0,1.32-15.06l0-.12L97.54,33.64a16,16,0,0,0-16.62-9.52A56.26,56.26,0,0,0,32,80c0,79.4,64.6,144,144,144a56.26,56.26,0,0,0,55.88-48.92A16,16,0,0,0,222.37,158.46ZM176,208A128.14,128.14,0,0,1,48,80,40.2,40.2,0,0,1,82.87,40a.61.61,0,0,0,0,.12l21,47L83.2,111.86a6.13,6.13,0,0,0-.57.77,16,16,0,0,0-1,15.7c9.06,18.53,27.73,37.06,46.46,46.11a16,16,0,0,0,15.75-1.14,8.44,8.44,0,0,0,.74-.56L168.89,152l47,21.05h0s.08,0,.11,0A40.21,40.21,0,0,1,176,208Z"/></svg>';
@@ -1441,9 +1285,6 @@
     return a;
   }
 
-  // Un lien par équipe, les deux étant proposées : la page ne sait pas
-  // laquelle est celle du lecteur. Les numéros sont ceux des responsables
-  // déjà publiés en clair sur le site de la ligue.
   function renderProposeCard(target, libres) {
     var card = document.getElementById("proposeCard");
     card.innerHTML = "";
@@ -1505,9 +1346,6 @@
       });
       toutesHeures.sort(function (a, b) { return a - b; });
 
-      // État de chaque case calculé d'abord : on ne garde ensuite que les
-      // lignes qui offrent au moins une case exploitable, et on ne construit
-      // la carte que si elle en contient au moins une.
       var etats = {};
       var heures = [];
       toutesHeures.forEach(function (h) {
@@ -1516,11 +1354,11 @@
           var d = group[day];
           var state;
           if (GRID[day].indexOf(h) === -1) {
-            state = "empty";                     // pas de créneau ce jour-là
+            state = "empty";
           } else {
             var key = dateKey(d) + "|" + h;
             if (currentKey && key === currentKey) state = "current";
-            else if (occupied[key]) state = "empty";   // déjà pris : case muette
+            else if (occupied[key]) state = "empty";
             else if (busyDays[dateKey(d)]) state = "warn";
             else state = "free";
           }
@@ -1536,9 +1374,6 @@
       var card = el("div", { class: "day-card" });
       var table = el("div", { class: "slot-grid", style: "grid-template-columns: 40px repeat(" + cols.length + ", 1fr);" });
 
-      // Panneau de conflit par jour : le conflit est une notion de journée,
-      // pas de créneau, et l'en-tête de colonne le porte pour qu'il se voie
-      // avant même de descendre dans les lignes.
       var conflictDetails = {};
       var jourEnConflit = {};
       heures.forEach(function (h) {
@@ -1576,9 +1411,6 @@
         });
       });
 
-      // Les panneaux de détail (pleine largeur) sont ajoutés en fin de
-      // tableau : placés au milieu d'une ligne, ils en casseraient
-      // l'alignement CSS quand on les ouvre.
       Object.keys(conflictDetails).forEach(function (k) { table.appendChild(conflictDetails[k]); });
 
       card.appendChild(table);
@@ -1590,9 +1422,6 @@
     }
   }
 
-  // ---------------------------------------------------------------
-  // Orchestration
-  // ---------------------------------------------------------------
   function formatTime(ts) {
     var d = new Date(ts);
     return d.toLocaleDateString("fr-FR") + " à " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -1626,8 +1455,6 @@
 
     var oid = getOid();
     if (!oid) {
-      // Contrôle avant tout appel réseau : sans partie ciblée, il n'y a rien
-      // à calculer.
       lastSyncText.textContent = "sans objet";
       renderBanner(bannerSlot, "error", "Aucune partie indiquée",
         "Cette page s'ouvre depuis le bouton « Chercher une date de report » d'une partie du programme.", true);
@@ -1691,9 +1518,6 @@
       renderProposeCard(target, computeFreeDates(dates, occupied, busyDays, target));
     }
 
-    // 1) Ce que le cache sait déjà est affiché tout de suite, sans attendre le
-    //    réseau : l'API met environ deux secondes à répondre, et la source ne
-    //    se synchronise qu'une fois par nuit.
     var holder = {};
     var rendu = false;
     var signatureRendue = null;
@@ -1703,17 +1527,13 @@
       rendu = true;
       signatureRendue = signature(data);
     }).catch(function () {
-      // Cache incomplet : il n'y a rien à afficher avant la réponse réseau.
     }).then(function () {
-      // 2) Rafraîchissement, sauf si le cache vient tout juste d'être écrit.
       if (rendu && !forceRefresh && (Date.now() - holder.fetchedAt) < CACHE_TTL_MS) return;
 
       var skeletonTimer = rendu ? null : setTimeout(function () { renderSkeleton(results); }, 150);
 
       return fetchLiveData(viaReseau(forceRefresh ? 0 : CACHE_TTL_MS)).then(function (data) {
         if (skeletonTimer) clearTimeout(skeletonTimer);
-        // Re-rendu uniquement si les données ont bougé : sinon on écraserait
-        // les panneaux que l'utilisateur vient d'ouvrir pour rien.
         if (!rendu || signature(data) !== signatureRendue) afficher(data);
         else lastSyncText.textContent = formatSync(data.lastSync) || "information indisponible";
       }).catch(function (err) {

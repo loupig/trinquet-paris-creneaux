@@ -134,12 +134,11 @@ lance donc sur chaque PR, et à chaque push sur `main` :
 
 - **la syntaxe** du JavaScript de chaque page, compilé sans être exécuté
   ([`tests/syntaxe.mjs`](tests/syntaxe.mjs)) ;
-- **aucun nouveau commentaire** dans le JavaScript, le CSS et le HTML, sauf
-  s'il contient une URL : le code se corrige, il ne s'explique pas (règle
-  ESLint [`lint/aucun-commentaire.mjs`](lint/aucun-commentaire.mjs)). Les
-  commentaires antérieurs à la règle sont comptés par fichier dans
-  `eslint-suppressions.json` : ce nombre ne peut que baisser. Après en avoir
-  retiré, `npm run lint:reduire` le met à jour ;
+- **aucun commentaire** dans le JavaScript, le CSS et le HTML, sauf s'il
+  contient une URL : le code se corrige, il ne s'explique pas (règle ESLint
+  [`lint/aucun-commentaire.mjs`](lint/aucun-commentaire.mjs)). Ce que le
+  code ne peut pas dire va dans les specs ou dans
+  [« Pièges connus »](#pièges-connus) ;
 - **les pages** dans Chromium, sur un écran de téléphone, avec des données
   fictives servies à la place de l'API ([`tests/donnees.mjs`](tests/donnees.mjs),
   clubs et joueurs inventés) : chaque page s'ouvre sans erreur JavaScript ni
@@ -239,6 +238,71 @@ Clés `localStorage` :
 | `lidfpb_decouvert_v1` | Accueil, Découvrir | Présentation déjà vue : l'accueil n'y renvoie plus |
 | `lidfpb_avis_vu_v1` | Accueil | Carte « Votre avis sur la saison » fermée ou suivie : elle ne revient plus |
 | `lidfpb_theme_v1` | toutes (bouton sur les six pages qui ont Rafraîchir) | Thème choisi, `clair` ou `sombre` ; absente, le téléphone décide |
+
+## Pièges connus
+
+Le code ne porte pas de commentaire : ces contraintes n'y sont pas
+expliquées, et une simplification de bonne foi les casserait.
+
+**Téléphones et navigateurs**
+
+- **Partage sur Safari** : la feuille de partage ne s'ouvre que dans le geste
+  même. L'accueil prépare donc l'image avant le toucher, et le compteur
+  l'encode avec `toDataURL`, synchrone, et non `toBlob`.
+- **WhatsApp sur iPhone** ne garde souvent que l'image d'un partage : le
+  compteur copie aussi le texte.
+- **Liens WhatsApp avec message** (Équipes, Parties, Créneaux) :
+  `api.whatsapp.com`, et non `wa.me`, dont la redirection remplace les émojis
+  par « � » sur ordinateur. Report emploie encore `wa.me`.
+- **Noms d'équipe du compteur** : iOS propose sa saisie automatique dès qu'un
+  libellé contient « nom », d'où l'étiquette neutre et les attributs du champ.
+- **Champs de saisie à 16 px au moins** : en dessous, iOS zoome au toucher.
+- **Fichier d'agenda** (Équipes) : Safari le lit après le clic, son adresse
+  est donc libérée plus tard. Une ligne iCalendar ne dépasse pas 75 octets.
+- **« Aller au contenu »** donne le focus sans passer par `#contenu`, qui
+  ajouterait une entrée d'historique et tromperait le retour à la liste. Le
+  contenu n'est focusable que le temps du saut.
+- **Script de thème** : dans l'en-tête, avant l'affichage, pour ne pas
+  montrer l'autre thème un instant.
+- **Première visite** : l'accueil pose sa marque puis la relit avant de
+  renvoyer vers Découvrir ; sans stockage, pas de renvoi, donc pas de boucle.
+- **Grille des Créneaux** : les panneaux de détail s'ajoutent après toutes
+  les cases de leur ligne, sinon un détail ouvert décale les suivantes.
+- **Simulateur du Classement** : construit une fois par rendu complet ; le
+  reconstruire à chaque chiffre ferait perdre le champ en cours de saisie.
+
+**Données de la ligue** (formats dans [`API.md`](API.md))
+
+- **Clubs fictifs** : les codes en `999…` (« Equipe à désigner » est `9998`)
+  ne sont pas de vrais clubs et n'entrent dans aucun classement.
+- **Phases finales inscrites trop tôt** : la ligue y place parfois des équipes
+  avant la fin des poules. Elles sont remplacées par « Equipe à désigner »
+  tant qu'une partie de poule de la série est sans score.
+- **`&nbsp;` dans les noms de colonnes** : construit avec `fromCharCode`,
+  pour qu'un éditeur ne le transforme pas en espace insécable.
+- **Aucune rencontre au Trinquet Paris** : c'est une panne ou un filtre faux,
+  jamais « tout est libre ». La page Créneaux le traite en erreur.
+- **`Responsable`** est une saisie libre : « NOM Prénom », « Prénom Nom » ou le
+  nom seul. Dans le doute, la valeur brute plutôt qu'un mauvais prénom.
+- **Lieux** : libellés libres, parfois tronqués (« PARIS (Trinquet de Paris -
+  750 »). D'autres lieux parisiens (Cavalerie, Fronton, Chiquito de Cambo) ne
+  sont pas le Trinquet Paris.
+
+**Code recopié d'une page à l'autre, à garder identique**
+
+- Calcul du classement : Classement, accueil et Équipes. Dans `equipe.html`,
+  `teamKey` s'appelle `cleClassement`.
+- Script de thème : toutes les pages. Lecture des dates, grille `GRID`,
+  `lieuCourt()` et mise en forme des téléphones : les pages qui les portent.
+- Occupation du trinquet : Report diffère exprès de Créneaux. Elle reçoit tous
+  les lieux et doit filtrer, et la partie à reporter n'occupe pas son créneau.
+
+**À mettre à jour chaque saison** : `PHASES_FINALES` dans `equipe.html`, les
+dates des 1/4, 1/2 et finales données par la ligue.
+
+**Tests** : dans `tests/donnees.mjs`, une seule partie par heure au Trinquet
+Paris, sinon l'accueil affiche son alerte de parties en double. La CI utilise
+le Chrome de la machine GitHub : télécharger Chromium l'a déjà bloquée.
 
 ## Temps de chargement
 

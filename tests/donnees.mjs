@@ -1,12 +1,3 @@
-// Données fictives servies à la place de l'API Apps Script pendant les tests.
-// Clubs, joueurs et numéros sont inventés : le dépôt est public.
-//
-// Deux séries de deux poules de six équipes. Les parties de poule passées ont
-// un score, sauf deux par poule ; d'autres sont à venir, au Trinquet Paris,
-// pour que l'accueil, Parties et Créneaux aient de quoi afficher. Les dates
-// sont relatives au jour du test. Comme au vrai trinquet, une seule partie
-// par heure : aucune n'est en double (spec accueil).
-
 const LIEU_PARIS = "PARIS (Trinquet Paris - 75016)";
 const NOMS = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot",
   "Golf", "Hotel", "India", "Juliet", "Kilo", "Lima"];
@@ -29,8 +20,6 @@ const aVenir = [];
 export const engagements = [];
 export const licencies = [];
 
-// Heures des parties à venir : deux par poule et par jour au plus, chacune
-// sur son heure. Charlie 1 – Foxtrot 1 (série 1, poule 1) reste à 19h30.
 const HEURES = ["1400", "1930", "1500", "1600", "1700", "2000", "2100", "2200"];
 
 let oid = 0;
@@ -52,7 +41,6 @@ for (const cat of ["1", "2"]) {
     for (let a = 0; a < 6; a++) {
       for (let b = a + 1; b < 6; b++) {
         n++;
-        // Une partie sur trois est à venir ; deux passées restent sans score.
         const estAVenir = n % 3 === 0;
         const sansScore = n === 4 || n === 11;
         const jours = estAVenir ? (n % 9) + 1 : -(n + 2);
@@ -69,7 +57,6 @@ for (const cat of ["1", "2"]) {
     }
     groupe++;
   }
-  // Quarts de finale : programmés, adversaires encore à désigner.
   for (let q = 0; q < 4; q++) {
     rencontres.push({
       oid: String(++oid), "Compétition": "20270301", "Spécialité": "2", "Catégorie": cat, "Phase": "10", "Poule": "",
@@ -82,5 +69,4 @@ for (const cat of ["1", "2"]) {
 
 export const tables = { rencontres, clubs, engagements, licencies };
 
-// Une partie de poule à venir au Trinquet Paris, pour la page Report.
 export const oidAVenir = aVenir[0];

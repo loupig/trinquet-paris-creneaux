@@ -25,7 +25,7 @@ jobs:
       - run: npm ci
       - name: Syntaxe JavaScript des pages
         run: npm run test:syntaxe
-      - name: Aucun nouveau commentaire dans le code
+      - name: Aucun commentaire dans le code
         run: npm run lint && npm run test:lint
       # Pas de téléchargement de navigateur : les tests utilisent le Google
       # Chrome de l'image ubuntu-24.04 (channel « chrome » dans
