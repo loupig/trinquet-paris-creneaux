@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Classement des poules — LIDFPB</title>
-<!-- Aperçu de partage : la même carte que Découvrir, quel que soit le lien
-     envoyé (spec decouvrir). Sans og:url, le lien ouvre bien cette page. -->
 <meta name="description" content="Votre prochaine partie, votre rang de poule et les créneaux libres du Trinquet Paris, repris chaque heure du site de la ligue. Gratuit, sans compte, sur votre téléphone.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -21,11 +19,6 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1f1f1f">
 <script>
-  // Thème clair ou sombre (spec apparence) : le téléphone décide, sauf choix
-  // fait avec le bouton soleil/lune de l'en-tête, gardé sur l'appareil.
-  // Revenir au thème du téléphone efface le choix : le site le suit de
-  // nouveau. Posé avant l'affichage pour ne jamais montrer l'autre thème un
-  // instant. Même script dans chaque page.
   (function () {
     var CLE = "lidfpb_theme_v1";
     var LUNE = '<svg viewBox="0 0 256 256" fill="currentColor" width="19" height="19" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg>';
@@ -37,7 +30,6 @@
     function themeDe(meta) { return /dark/.test(meta.media) ? "sombre" : "clair"; }
     for (var i = 0; i < metas.length; i++) barre[themeDe(metas[i])] = metas[i].getAttribute("content");
     var choisi = null;
-    // Sans stockage, le choix fait sur cette page reste en mémoire.
     function lire() {
       try { var v = localStorage.getItem(CLE); return v === "clair" || v === "sombre" ? v : null; }
       catch (e) { return choisi; }
@@ -47,9 +39,7 @@
     function appliquer() {
       if (choisi) racine.setAttribute("data-theme", choisi === "sombre" ? "dark" : "light");
       else racine.removeAttribute("data-theme");
-      // Barre du navigateur : la couleur du thème affiché, quel que soit le téléphone.
       for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", barre[choisi || themeDe(metas[i])]);
-      // Le compteur recalcule ses couleurs d'équipe sur le thème affiché.
       document.dispatchEvent(new Event("lidfpb-theme"));
       var bouton = document.getElementById("themeBtn");
       if (!bouton) return;
@@ -67,14 +57,13 @@
         choisi = voulu === systeme() ? null : voulu;
         try {
           if (choisi) localStorage.setItem(CLE, choisi); else localStorage.removeItem(CLE);
-        } catch (e) { /* pas gardé : vaut pour cette page */ }
+        } catch (e) { }
         appliquer();
       });
       appliquer();
     });
     if (mq && mq.addEventListener) mq.addEventListener("change", appliquer);
     else if (mq && mq.addListener) mq.addListener(appliquer);
-    // Choix changé ailleurs : page revenue par le bouton Retour, ou autre onglet.
     function relire() { choisi = lire(); appliquer(); }
     window.addEventListener("pageshow", function (e) { if (e.persisted) relire(); });
     window.addEventListener("storage", function (e) { if (e.key === CLE || e.key === null) relire(); });
@@ -87,8 +76,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* Manrope hébergée avec le site, comme Découvrir : aucune requête vers un
-     tiers. Licence OFL dans fonts/OFL.txt. */
   @font-face {
     font-family: "Manrope";
     font-style: normal;
@@ -143,14 +130,9 @@
     --sim-bg: #fbfcff;
     --fort-bord: #1a1a2e;
     --sur-accent: #fff;
-    /* Texte secondaire et voile sur les fonds foncés (--fort-bg), foncés
-       dans les deux thèmes : mêmes valeurs en sombre. */
     --sur-fort-doux: rgba(255, 255, 255, 0.75);
     --sur-fort-voile: rgba(255, 255, 255, 0.08);
     --sur-fort-bord: rgba(255, 255, 255, 0.12);
-    /* Teintes des poules, prises aux rayures du linge basque : bordeaux,
-       bleu marine, vert sapin, ocre. Distinctes des séries, et du vert et du
-       rouge des victoires et défaites. */
     --poule1-text: #9b1c31;
     --poule1-bg: #f8e6ea;
     --poule2-text: #1d4e89;
@@ -160,8 +142,6 @@
     --poule4-text: #8a6212;
     --poule4-bg: #f6eedb;
   }
-  /* Thème sombre : suit le téléphone, sauf thème clair choisi sur le site (spec apparence). Mêmes
-     valeurs dans chaque page qui porte ces variables. */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
@@ -221,7 +201,6 @@
       --poule4-bg: #33270f;
     }
   }
-  /* Thème sombre choisi sur le site : mêmes valeurs que le bloc ci-dessus. */
   :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #181818;
@@ -282,9 +261,6 @@
 
   * { box-sizing: border-box; }
 
-  /* États communs : focus visible au clavier, appui marqué, survol sur
-     ordinateur. Courbe de Découvrir : 300 ms pour les couleurs, 500 ms pour
-     le mouvement. */
   a, button, summary, select, input, textarea, label {
     transition: color 300ms var(--ease), background-color 300ms var(--ease),
       border-color 300ms var(--ease), opacity 300ms var(--ease), transform 500ms var(--ease);
@@ -296,15 +272,10 @@
   }
   @media (prefers-reduced-motion: reduce) {
     button:not(:disabled):active { transform: none; }
-    /* Plus de mouvement : les couleurs changent encore, rien ne bouge. */
     a, button, summary, select, input, textarea, label { transition-property: color, background-color, border-color, opacity; }
     svg { transition: none !important; }
   }
 
-  /* Cibles tactiles d'au moins 44 x 44 px : la zone sensible déborde du
-     bouton sans changer son dessin, comme les pastilles du compteur. Pas
-     dans les groupes serrés (puces, icônes de contact) : la zone y mordrait
-     sur le voisin. */
   .ligue-btn, .pill-btn, .icon-btn, .sim-stats { position: relative; }
   :is(.ligue-btn, .pill-btn, .icon-btn, .sim-stats)::after {
     content: "";
@@ -315,7 +286,6 @@
     right: min(0px, (100% - 44px) / 2);
   }
 
-  /* Lien d'évitement : premier arrêt au clavier, visible au focus seulement. */
   .aller-contenu {
     position: absolute;
     left: 16px;
@@ -329,9 +299,6 @@
     text-decoration: none;
   }
   .aller-contenu:focus { top: calc(16px + env(safe-area-inset-top, 0px)); }
-  /* Le contenu suit directement l'en-tête : y aller ne fait pas défiler la
-     page, ce qui le glisserait sous l'en-tête collant. Le focus, lui, passe
-     bien au contenu. */
   #contenu { scroll-margin-top: 100vh; }
 
   html { scroll-behavior: smooth; }
@@ -355,7 +322,6 @@
     z-index: 40;
     background: var(--card-bg);
     border-bottom: 1px solid var(--border);
-    /* 54px en haut : la place des boutons flottants. */
     padding: 54px 16px 12px;
   }
   header h1 a.home-link { color: inherit; text-decoration: none; }
@@ -364,8 +330,6 @@
     margin: 0;
     font-size: 16px;
     font-weight: 700;
-    /* Dégradé de gauche à droite découpé dans le texte, comme le titre de
-       Découvrir. */
     background: linear-gradient(90deg, var(--titre-de), var(--titre-a));
     -webkit-background-clip: text;
     background-clip: text;
@@ -381,9 +345,6 @@
   header .header-sync strong { color: var(--text); }
 
 
-  /* --- Boutons flottants du haut : ligue à gauche, outils à droite.
-     Même recette de verre dépoli que la barre d'onglets du bas, pour que
-     les deux extrémités de l'écran se répondent. --- */
   .header-bar {
     position: fixed;
     top: calc(10px + env(safe-area-inset-top, 0px));
@@ -424,8 +385,6 @@
     font-weight: 700;
   }
   .pill-btn span { line-height: 1; }
-  /* Écrans de 320 px : Rafraîchir en icône seule (son title le nomme), pour
-     que « Site de la ligue » et les trois boutons tiennent sur une ligne. */
   @media (max-width: 339px) { .pill-btn span { display: none; } }
   .icon-btn, .pill-btn {
     justify-content: center;
@@ -451,7 +410,6 @@
   .icon-btn.calc { color: var(--vert); }
   .icon-btn.calc.on { background: #009B48; border-color: #009B48; color: #fff; }
 
-  /* --- Barre d'onglets flottante, verre dépoli facon iOS --- */
   .tab-bar {
     position: fixed;
     left: 12px;
@@ -471,8 +429,6 @@
     z-index: 60;
   }
   .tab-bar a {
-    /* Largeur du libellé, puis le reste partagé : « Classement » tient sur
-       une ligne dès 360 px. */
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
@@ -492,8 +448,6 @@
   }
   .tab-bar a.active { color: var(--accent); background: var(--accent-bg); }
   .tab-bar a:active { opacity: 0.7; }
-  /* Sous 360 px, la barre rogne ses marges pour que les libellés à 12 px
-     tiennent ; rayon des onglets : 24 - 4 = 20 px. */
   @media (max-width: 359px) {
     .tab-bar { left: 6px; right: 6px; padding: 4px; gap: 0; }
     .tab-bar a { padding-left: 0; padding-right: 0; border-radius: 20px; }
@@ -526,9 +480,6 @@
   }
   .recap-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
 
-  /* Le bloc Filtres se replie : on ne le règle qu'une fois, alors qu'il pousse
-     la liste hors de l'écran à chaque chargement. Ouvert par défaut, l'état
-     est retenu et commun à toutes les pages. */
   .filters-toggle {
     display: flex;
     align-items: center;
@@ -551,8 +502,6 @@
     transition: transform 500ms var(--ease);
   }
   .filters-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
-  /* Résumé des filtres, sous le titre du bloc replié : une ligne, coupée si
-     elle déborde. */
   .filters-toggle > span { min-width: 0; }
   .filters-recap {
     display: block;
@@ -576,9 +525,6 @@
   }
   .filter-subtitle:first-of-type { margin-top: 0; }
   .filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
-  /* Onze clubs aux noms longs : en pastilles ils rempliraient cinq lignes.
-     Une liste déroulante native tient sur une ligne et se manipule mieux au
-     pouce, et un club à la fois est le besoin réel. */
   .filter-select {
     font: inherit;
     font-size: 14px;
@@ -615,7 +561,6 @@
   .badge.serie-1 { color: var(--serie1-text); background: var(--serie1-bg); border-color: var(--serie1-border); }
   .badge.serie-2 { color: var(--serie2-text); background: var(--serie2-bg); border-color: var(--serie2-border); }
 
-  /* --- Une poule --- */
   .poule-card {
     background: var(--card-bg);
     border: 1px solid var(--border);
@@ -635,12 +580,6 @@
   }
   .poule-head .poule-sub { font-weight: 600; color: var(--muted); font-size: 12px; }
 
-  /* --- Une ligne de classement ---
-     Une ligne par équipe, en colonnes, pour comparer d'un coup d'œil comme
-     sur le site de la ligue : rang, équipe, J, G, P, GA et la moyenne, critère
-     de tri, en gras. Huit colonnes tiennent sur 320px sans défiler : le nom
-     prend la place qui reste et passe à la ligne. Les joueurs et le détail
-     chiffré se déplient au toucher, sous la ligne. */
   .rank-head, .rank-row {
     display: grid;
     grid-template-columns: 22px minmax(0, 1fr) 20px 20px 20px 36px 40px 14px;
@@ -648,7 +587,6 @@
     align-items: center;
     padding: 6px 10px 6px 12px;
   }
-  /* Sous 360px, les écarts se resserrent pour laisser au nom de quoi lire. */
   @media (max-width: 359px) {
     .rank-head, .rank-row { column-gap: 4px; padding-left: 10px; padding-right: 8px; }
   }
@@ -661,7 +599,6 @@
     color: var(--muted);
   }
   .rank-head span:nth-child(n+3) { text-align: right; }
-  /* Dite une fois par page, sur la première carte : toucher une ligne. */
   .rank-aide {
     padding: 5px 12px;
     border-bottom: 1px solid var(--border);
@@ -691,14 +628,10 @@
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
-  /* Podium : la couleur porte le rang, pas une icône. Les trois teintes sont
-     assombries par rapport à l'or, l'argent et le bronze usuels, qui passent
-     mal en petit sur fond blanc. */
   .rank-row.or .rank-pos { color: var(--or-text); background: var(--or-bg); }
   .rank-row.argent .rank-pos { color: var(--argent-text); background: var(--argent-bg); }
   .rank-row.bronze .rank-pos { color: var(--bronze-text); background: var(--bronze-bg); }
   .rank-team { font-size: 14px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
-  /* Classement général : pastille et liseré de la poule d'origine. */
   .poule-tag {
     display: inline-block;
     margin-right: 6px;
@@ -709,7 +642,6 @@
     line-height: 18px;
     vertical-align: 1px;
   }
-  /* Les mêmes teintes marquent, au tableau des quarts, l'étiquette « 1er P1 ». */
   .teinte-1 { --teinte: var(--poule1-text); --teinte-bg: var(--poule1-bg); }
   .teinte-2 { --teinte: var(--poule2-text); --teinte-bg: var(--poule2-bg); }
   .teinte-3 { --teinte: var(--poule3-text); --teinte-bg: var(--poule3-bg); }
@@ -730,17 +662,12 @@
     font-variant-numeric: tabular-nums;
   }
   .rank-score.vide { font-size: 14px; color: var(--muted); }
-  /* Le chevron du bloc Filtres : « › » replié, « ⌄ » déplié. */
   .rank-chevron { display: flex; justify-content: center; color: var(--muted); }
   .rank-chevron svg { transform: rotate(-90deg); transition: transform 500ms var(--ease); }
-  /* Ouverte, la ligne et son détail partagent un fond teinté : on voit ce qui
-     est ouvert, et à quelle équipe le détail appartient. Le gris y passe au
-     texte courant, plus lisible sur ce fond. */
   .rank-row[aria-expanded="true"], .rank-plus { background: var(--accent-bg); }
   .rank-row[aria-expanded="true"] .rank-n { color: var(--text); }
   .rank-row[aria-expanded="true"] .rank-chevron { color: var(--accent); }
   .rank-row[aria-expanded="true"] .rank-chevron svg { transform: none; }
-  /* Sous la colonne du nom : 12px de marge, 22px de rang, 6px d'écart. */
   .rank-plus { padding: 0 10px 9px 40px; }
   .rank-joueurs {
     display: flex;
@@ -754,17 +681,12 @@
   .rank-joueurs.inconnus { font-weight: 600; font-style: italic; color: var(--muted); }
   .rank-detail { font-size: 12px; line-height: 1.4; margin-top: 3px; }
   .rank-nom { font-size: 12px; font-weight: 600; line-height: 1.4; margin-bottom: 3px; overflow-wrap: anywhere; }
-  /* Même lien que dans la liste de la page Équipes. */
   .voir-equipe { display: inline-block; margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--accent); text-decoration: none; padding: 4px 0; }
 
-  /* Zones de fin de poule : un liseré plus large que celui des poules (3px),
-     aux couleurs des sorts de fin de poule. Le rang reste écrit et la légende dit
-     ce que veut dire chaque couleur. */
   .rank-row.zone-quarts { box-shadow: inset 4px 0 0 var(--win-text); }
   .rank-row.zone-barrage { box-shadow: inset 4px 0 0 var(--warn-text); }
   .rank-row.zone-descente { box-shadow: inset 4px 0 0 var(--loss-text); }
 
-  /* Légende d'une série, sous ses poules. */
   .legende-classement {
     margin-bottom: 12px;
     padding: 8px 12px;
@@ -783,7 +705,6 @@
   .zone-cle.zone-descente i { background: var(--loss-text); }
   .legende-classement p { margin: 0; }
 
-  /* --- Phases finales : prévision des quarts et simulation --- */
   .poule-head .statut {
     margin-left: auto;
     font-size: 12px;
@@ -794,17 +715,9 @@
     background: var(--warn-bg);
   }
   .poule-head .statut.final { color: var(--win-text); background: var(--win-bg); }
-  /* Les quarts ne sont pas un classement de plus : en-tête plein et affiche
-     face à face, pour qu'on les trouve sans lire les poules. */
   .finales-card { border: 2px solid var(--fort-bord); }
   .finales-card .poule-head { background: var(--fort-bg); color: var(--fort-text); border-bottom: none; }
   .finales-card .poule-head .poule-sub { color: rgba(255, 255, 255, 0.7); }
-  /* Tableau final : les quarts à gauche, chacun ses deux équipes l'une sur
-     l'autre, et à droite l'arbre qui les mène aux demies puis à la finale.
-     L'arbre est dessiné d'après la hauteur réelle des quarts, qu'un nom
-     long fait varier. */
-  /* position: relative : les quarts y mesurent leur hauteur (offsetTop),
-     dans le même repère que l'arbre. */
   .tableau { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 104px; }
   .tableau-quarts { min-width: 0; }
   .quart-row {
@@ -858,8 +771,6 @@
     white-space: nowrap;
   }
   .quart-seed[class*="teinte-"] { color: var(--teinte); background: var(--teinte-bg); }
-  /* Partie jouée : le score à la place des chances, le vainqueur coché,
-     le battu grisé. */
   .quart-score {
     margin-left: 6px;
     font-size: 14px;
@@ -870,7 +781,6 @@
   .quart-side.gagne .quart-score { color: var(--win-text); }
   .quart-side.battu { color: var(--muted); font-weight: 600; }
   .quart-side.battu .quart-seed { opacity: 0.6; }
-  /* Demies et finale, sous les quarts, une fois les phases finales lancées. */
   .tableau-suite { border-top: 2px solid var(--fort-bord); }
   .tableau-titre {
     font-size: 12px;
@@ -903,8 +813,6 @@
   .arbre-etape.finale { background: var(--fort-bg); border-color: var(--fort-bg); color: var(--fort-text); }
   .finales-note { font-size: 12px; color: var(--muted); line-height: 1.45; padding: 6px 14px 8px; border-top: 1px solid var(--border); margin: 0; }
 
-  /* Simulateur : cadre en pointillés, c'est un brouillon et pas un
-     résultat. En tête, ce que la simulation change pour mes équipes. */
   .sim-card { border: 1.5px dashed var(--accent-border); background: var(--sim-bg); }
   .sim-toggle {
     display: flex;
@@ -1113,23 +1021,13 @@
   footer p { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
   footer a { color: var(--muted); }
 
-  /* --- Grand écran (spec apparence) ---
-     Sous 1000 px, téléphone même à l'horizontale ou tablette en portrait :
-     une seule colonne, comme sur un téléphone. Au-delà, la page s'élargit et
-     ses blocs se rangent côte à côte. */
   @media (min-width: 1000px) {
     main { max-width: 1400px; padding-left: 24px; padding-right: 24px; }
-    /* L'en-tête s'aligne sur le contenu centré (1400 - 2 x 24 px). */
     header { padding-left: max(16px, calc((100% - 1352px) / 2)); padding-right: max(16px, calc((100% - 1352px) / 2)); }
     .header-bar { left: max(12px, calc((100% - 1352px) / 2 - 4px)); right: max(12px, calc((100% - 1352px) / 2 - 4px)); }
-    /* Les poules d'une série et ses quarts sur une même ligne ; le
-       simulateur dessous, sur toute la largeur, ses parties en grille. */
     .zone-classement { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; margin-bottom: 16px; }
     .zone-classement > .poule-card { flex: 1 1 300px; min-width: 0; margin-bottom: 0; }
-    /* Les quarts, plus larges, passent sous les poules quand la ligne est
-       trop étroite pour les trois cartes. */
     .zone-classement > .finales-card { flex-basis: 400px; }
-    /* Après les quarts sur grand écran, pour laisser poules et quarts côte à côte. */
     .zone-classement > .legende-classement { flex: 1 1 100%; margin-bottom: 0; order: 1; }
     .sim-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 12px; align-items: start; }
   }
@@ -1178,7 +1076,7 @@
   <footer>
     <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème / suggestion</a></p>
     <p>Développé par <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a></p>
-    <p>Version 2026.11.23.2</p>
+    <p>Version 2026.12.27</p>
   </footer>
 </main>
 
@@ -1200,17 +1098,12 @@
 (function () {
   "use strict";
 
-  // ---------------------------------------------------------------
-  // Configuration
-  // ---------------------------------------------------------------
   var API_BASE = "https://script.google.com/macros/s/AKfycbw1s6iOk3L6yHAoFPtXvrZvyIhNHl-2nz5Q6BNDPmTuVAkXfo9nuYivvfyb-KJDtzr_/exec";
   var FILTER_CACHE_KEY = "lidfpb_classement_filters_v1";
   var CACHE_TTL_MS = 5 * 60 * 1000;
 
   var SERIE_LABELS = { "1": "Série 1", "2": "Série 2" };
 
-  // La spécialité est le niveau au-dessus de la catégorie, que la ligue nomme
-  // aussi "série" : Catégorie 1 = Série 1, c'est le même champ.
   var SPEC_LABELS = { "2": "Trinquet / P.G Pleine Masculin" };
 
   var filterState = { specs: {}, series: { "1": true, "2": true }, mode: "poule" };
@@ -1222,52 +1115,31 @@
       if (saved && saved.series) filterState.series = saved.series;
       if (saved && (saved.mode === "poule" || saved.mode === "general")) filterState.mode = saved.mode;
       if (saved && typeof saved.club === "string") filterState.club = saved.club;
-    } catch (e) { /* stockage indisponible ou corrompu : valeurs par défaut */ }
+    } catch (e) { }
   }
 
   function saveFilterState() {
-    try { localStorage.setItem(FILTER_CACHE_KEY, JSON.stringify(filterState)); } catch (e) { /* pas bloquant */ }
+    try { localStorage.setItem(FILTER_CACHE_KEY, JSON.stringify(filterState)); } catch (e) { }
   }
 
   var lastTeams = null;
-  // Dernières données reçues, pour recalculer le classement à chaque résultat
-  // simulé sans repasser par l'API.
   var lastData = null;
 
-  // Résultats simulés, par oid de rencontre : { cr: "40", cv: "30" }, saisies
-  // brutes. Gardés en mémoire seulement : une simulation est un essai, elle
-  // ne doit pas survivre à un rechargement et passer pour un vrai score.
   var simulation = {};
-  // Bloc de simulation déplié, par série : il survit aux re-rendus.
   var simOuvert = {};
-  // Dernier verdict du comptoir, par série, affiché sous les boutons du
-  // simulateur jusqu'au prochain « Tout effacer ».
   var pronoMessage = {};
   var SIM_SCORE_GAGNANT = 40, SIM_SCORE_PERDANT = 30;
 
-  // Barème fixé par la ligue. Un nul est impossible en pratique (une équipe
-  // atteint 40), la valeur intermédiaire n'est là que pour ne pas planter si
-  // la source en contient un.
   var PTS_VICTOIRE = 3, PTS_NUL = 2, PTS_DEFAITE = 1;
   var PHASE_POULES = "1";
-  // Phases à élimination directe montrées au tableau final (numéros de la
-  // ligue, voir API.md).
   var PHASE_QUARTS = "10", PHASE_DEMIES = "11", PHASE_FINALE = "12";
-  // Les quatre premiers de chaque poule vont en quarts de finale.
   var QUALIFIES_PAR_POULE = 4;
-  // Sort des non-qualifiés de chaque poule, par série, fixé par la ligue : le
-  // dernier descend ; en Série 2, l'avant-dernier joue un barrage pour le
-  // maintien contre un demi-finaliste de la Série 3, à la fin de la saison de
-  // celle-ci ; les autres restent. Une série absente d'ici ne dit rien de la
-  // saison suivante.
   var FIN_DE_POULE = {
     "1": { serie: "Série 1", descente: "Série 2" },
     "2": { serie: "Série 2", descente: "Série 3", barrage: "un demi-finaliste de la Série 3", phaseBarrage: "6",
            quandBarrage: "à la fin de la saison de la Série 3, vers juin ou septembre" }
   };
 
-  // Le sort d'une équipe classée en fin de poule : quarts,
-  // puis, selon la règle de sa série, maintien, barrage ou descente.
   function sortFinDePoule(serie, rang, taille) {
     if (rang <= QUALIFIES_PAR_POULE) return "quarts";
     var regle = FIN_DE_POULE[serie.cat];
@@ -1276,33 +1148,13 @@
     if (regle.barrage && rang === taille - 1) return "barrage";
     return "maintien";
   }
-  // Les sorts qui portent un liseré au classement, dans l'ordre de la légende,
-  // et ce qu'en dit le lecteur d'écran.
   var ZONES = ["quarts", "barrage", "descente"];
   var ZONES_DITES = { quarts: "zone des quarts", barrage: "zone de barrage", descente: "zone de descente" };
-  // Quarts croisés entre les deux poules d'une série, dans l'ordre Q1 à Q4
-  // fixé par la ligue : cet ordre décide des demies. Rangs [poule 1, poule 2].
   var QUARTS = [[1, 4], [3, 2], [2, 3], [4, 1]];
-  // Demi-finales : vainqueurs de Q1 et Q2, puis de Q3 et Q4. Les deux 1ers de
-  // poule ne peuvent donc se retrouver qu'en finale.
   var DEMIES = [[1, 2], [3, 4]];
-  // Chances de victoire d'un quart : écart moyen par partie de poule, tiré
-  // vers zéro par PROBA_PARTIES_FICTIVES parties nulles pour ne pas croire
-  // trois résultats, puis courbe logistique : PROBA_ECHELLE points d'écart
-  // attendu donnent environ 73 %. Arrondi à 5 %, borné à 5–95 %.
   var PROBA_PARTIES_FICTIVES = 2, PROBA_ECHELLE = 8;
   var MES_EQUIPES_KEY = "lidfpb_mes_equipes_v1";
 
-  // ---------------------------------------------------------------
-  // Parsing des dates / heures du format LIDFPB (identique à creneaux.html)
-  // ---------------------------------------------------------------
-  // Date "effective" d'une rencontre : si reportée (date_rep renseignée et
-  // différente de date_renc), c'est cette nouvelle date qui compte.
-  // ---------------------------------------------------------------
-  // Cache des appels API
-  // ---------------------------------------------------------------
-  // Le cache est indexé par URL de requête, et donc partagé par les pages du
-  // site : arriver ici depuis le programme ne refait pas les appels déjà faits.
   var API_CACHE_PREFIX = "lidfpb_api_v1:";
 
   function readApiCache(url) {
@@ -1311,21 +1163,15 @@
       if (!raw) return null;
       var entry = JSON.parse(raw);
       return (entry && entry.json && entry.fetchedAt) ? entry : null;
-    } catch (e) { return null; }   // stockage indisponible ou entrée corrompue
+    } catch (e) { return null; }
   }
 
   function writeApiCache(url, json) {
     try {
       localStorage.setItem(API_CACHE_PREFIX + url, JSON.stringify({ fetchedAt: Date.now(), json: json }));
-    } catch (e) { /* quota dépassé ou stockage désactivé : pas bloquant */ }
+    } catch (e) { }
   }
 
-  // Les deux sources acceptées par fetchLiveData. viaCache note au passage
-  // l'entrée la plus ancienne utilisée, pour pouvoir dater ce qui est affiché.
-  //
-  // viaReseau réutilise une entrée encore fraîche plutôt que de la redemander :
-  // quand deux pages partagent une table, la seconde ne repaie pas l'appel que
-  // la première vient de faire. maxAge à 0 force le vrai rechargement.
   function viaReseau(maxAge) {
     return function (url) {
       var entry = readApiCache(url);
@@ -1390,40 +1236,19 @@
     });
   }
 
-  // Signature bon marché des données : après un rafraîchissement, elle évite
-  // de re-rendre la page si rien n'a changé — la source ne se synchronise
-  // qu'une fois par nuit.
   function signature(data) {
     return [data.lastSync, data.rencontres.length, data.clubs.length, data.tailleCompo].join("|");
   }
 
-  // ---------------------------------------------------------------
-  // Joueurs des équipes
-  // ---------------------------------------------------------------
-  // Les joueurs de chaque équipe s'affichent sous sa ligne, toujours. Deux
-  // tables de plus à charger, mises en cache comme les autres et partagées
-  // avec l'accueil, Parties et Mes équipes.
-
-  // Les en-têtes exportées par le site source contiennent littéralement
-  // l'entité HTML "&nbsp;" (non décodée), ex: "Licence&nbsp;1". Construite via
-  // fromCharCode pour éviter qu'un éditeur ne la décode en espace insécable.
   var NBSP_ENTITY = String.fromCharCode(38, 110, 98, 115, 112, 59);
   var LICENCE_COLUMNS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return "Licence" + NBSP_ENTITY + n; });
 
-  // Les numéros de licence ne sont pas formatés pareil selon la table
-  // ("058863" dans licencies, "58863" dans engagements) : on compare toujours
-  // la forme sans zéros de tête.
   function normalizeLicence(raw) {
     var s = String(raw || "").trim();
     if (!/^\d+$/.test(s)) return s;
     return String(Number.parseInt(s, 10));
   }
 
-  // La composition déclarée à la ligue de chaque équipe, comme sur Mes
-  // équipes : une fonction qui, pour un club (code des rencontres,
-  // "3750030"), une catégorie et un numéro d'équipe, rend la liste des noms,
-  // ou null. Seules les licences des engagements sont lues : ni le
-  // responsable ni son téléphone.
   function compositions(clubs, engagements, licencies) {
     var numeroClub = {};
     (clubs || []).forEach(function (c) {
@@ -1440,7 +1265,7 @@
     (engagements || []).forEach(function (e) {
       var cle = [String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
       var licences = LICENCE_COLUMNS.map(function (col) { return normalizeLicence(e[col]); }).filter(Boolean);
-      if (licences.length) parEquipe[cle] = licences;   // une ligne vide n'efface pas une composition
+      if (licences.length) parEquipe[cle] = licences;
     });
     return function (club, categorie, equipe) {
       var numero = numeroClub[String(club || "").trim()];
@@ -1450,10 +1275,6 @@
     };
   }
 
-  // Les compositions sont un bonus d'affichage : un échec laisse la page
-  // s'afficher sans les noms (plutôt que de dire chaque composition « non
-  // déclarée »), et le signale pour qu'un cache incomplet soit complété par
-  // le réseau.
   function chargerCompositions(source) {
     var manque = false;
     function table(nom) {
@@ -1464,9 +1285,6 @@
     });
   }
 
-  // ---------------------------------------------------------------
-  // Jointures
-  // ---------------------------------------------------------------
   function buildClubMap(clubsData) {
     var map = {};
     (clubsData || []).forEach(function (c) {
@@ -1483,10 +1301,6 @@
     return map;
   }
 
-  // Noms courts des clubs, tels que les clubs se nomment entre eux (spec
-  // noms-clubs), repérés par le nom de la ligue en majuscules. Même table que
-  // l'accueil, à garder identique : la spec est la référence. Un club absent
-  // garde le nom de la ligue ; on n'invente pas d'abréviation.
   var CLUBS_ABREGES = {
     "CHAVILLE PELOTE BASQUE": "Chaville",
     "CHATILLON PELOTE BASQUE": "Chatillon",
@@ -1498,8 +1312,6 @@
     "PARIS TALDEA": "Taldea"
   };
 
-  // Une équipe sous son nom court : « MPBA 1 ». C'est ainsi que la page nomme
-  // les équipes partout ; le nom officiel ne vient qu'au détail déplié.
   function clubLabel(clubMap, code, equipe) {
     var name = clubMap[code] || ("Club " + code);
     var court = CLUBS_ABREGES[name.toUpperCase().trim()] || name;
@@ -1507,7 +1319,6 @@
     return eq ? (court + " " + eq) : court;
   }
 
-  // Le nom officiel, tel que la ligue l'écrit : « METRO PELOTE BASQUE ANTONY (éq. 1) ».
   function clubLabelOfficiel(clubMap, code, equipe) {
     var name = clubMap[code] || ("Club " + code);
     var eq = String(equipe || "").trim();
@@ -1520,15 +1331,6 @@
     return cr !== "" && cv !== "";
   }
 
-  // ---------------------------------------------------------------
-  // Construction du classement
-  // ---------------------------------------------------------------
-  // Ce calcul est recopié dans index.html pour l'affiche du week-end, et dans
-  // equipe.html pour la poule d'une équipe : toute modification ici doit y être
-  // reportée, les trois copies restent identiques.
-  // La ligue réserve une plage de codes aux clubs fictifs : "9998" porte
-  // l'adversaire encore inconnu d'une qualification. Ces équipes n'ont pas
-  // leur place dans un classement de poule.
   function clubFictif(code) {
     return /^9{3,}/.test(String(code || "").trim());
   }
@@ -1538,15 +1340,10 @@
             String(club || "").trim(), String(equipe || "").trim()].join("|");
   }
 
-  // Seule la phase de poules est classée : les phases finales se jouent à
-  // élimination directe, une moyenne de points par partie n'y veut rien dire.
   function estPhaseDePoules(row) {
     return String(row.Phase || "").trim() === PHASE_POULES;
   }
 
-  // Une équipe est comptée dans la poule où elle joue. Toutes les équipes
-  // engagées apparaissent, y compris celles qui n'ont encore rien joué : la
-  // table doit montrer l'effectif complet dès le début de saison.
   function buildStandings(rencontres, clubMap) {
     var index = {};
 
@@ -1602,18 +1399,12 @@
     return Object.keys(index).map(function (k) {
       var t = index[k];
       t.ga = t.marques - t.encaisses;
-      // Une équipe sans partie jouée n'a pas de moyenne : null, pas zéro, pour
-      // ne pas la classer devant une équipe qui a perdu.
       t.moyenne = t.jouees ? (t.points / t.jouees) : null;
       t.gaMoyen = t.jouees ? (t.ga / t.jouees) : null;
       return t;
     });
   }
 
-  // Tri demandé : moyenne de points, puis goal average moyen. Les équipes sans
-  // partie jouée ferment la marche, dans l'ordre alphabétique. L'alphabet est
-  // celui du nom officiel, comme sur les autres pages : le nom court changerait
-  // l'ordre de deux ex aequo d'une page à l'autre.
   function trierClassement(teams) {
     return teams.slice().sort(function (a, b) {
       if (a.jouees === 0 && b.jouees === 0) return a.nomOfficiel.localeCompare(b.nomOfficiel, "fr");
@@ -1625,9 +1416,6 @@
     });
   }
 
-  // ---------------------------------------------------------------
-  // Rendu
-  // ---------------------------------------------------------------
   function el(tag, attrs, children) {
     var e = document.createElement(tag);
     if (attrs) {
@@ -1664,14 +1452,10 @@
     container.appendChild(b);
   }
 
-  // Une moyenne se lit mieux à deux décimales : 2.50 et 2.33 se départagent à
-  // l'œil, 2.5 et 2.3 laissent croire à un écart plus net qu'il n'est.
   function fmtMoyenne(v) {
     return v.toFixed(2).replace(".", ",");
   }
 
-  // Le signe est toujours écrit, y compris le plus : un goal average se lit
-  // comme un écart, pas comme un total.
   function fmtSigne(v) {
     return (v > 0 ? "+" : (v < 0 ? "−" : "")) + Math.abs(v);
   }
@@ -1682,26 +1466,16 @@
 
   var PODIUM = { 1: " or", 2: " argent", 3: " bronze" };
 
-  // Tracés Phosphor déjà dans la page : le chevron du bloc Filtres et les
-  // joueurs de l'onglet Mes équipes. Textes fixes, jamais une donnée de l'API.
   var SVG_CHEVRON = '<svg viewBox="0 0 256 256" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>';
   var SVG_JOUEURS = '<svg viewBox="0 0 256 256" fill="currentColor" width="15" height="15" aria-hidden="true"><path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"/></svg>';
 
-  // Lignes dépliées, par équipe : elles le restent quand le classement est
-  // recalculé (filtre, simulation), le temps de la visite. Rien n'est gardé.
   var deplies = {};
   var nbPlus = 0;
 
   function cleEquipe(t) { return [t.spec, t.cat, t.clubCode, t.numero].join("|"); }
 
-  // « 1 gagnée », « 0 perdue », « 3 gagnées » : le pluriel à partir de deux.
   function compte(n, mot) { return n + " " + mot + (n > 1 ? "s" : ""); }
 
-  // Une ligne par équipe, en colonnes, et sous elle, au toucher, ses joueurs
-  // puis son détail chiffré. teinte : en classement général, rang de la poule
-  // de l'équipe (1 à 4), qui colore sa pastille « P1 » et le liseré.
-  // zone : en découpage par poule, le sort du rang à la fin des poules
-  // (« quarts », « barrage », « descente »), qui pose le liseré de la ligne.
   function buildRankRow(team, rang, teinte, zone) {
     var item = el("div", { class: "rank-item" });
     var idPlus = "rank-plus-" + (++nbPlus);
@@ -1716,11 +1490,9 @@
 
     var nom = el("span", { class: "rank-team" });
     if (teinte) nom.appendChild(el("span", { class: "poule-tag", title: "Poule " + team.poule, text: "P" + team.poule }));
-    // Le numéro d'équipe ne passe jamais seul à la ligne.
     nom.appendChild(document.createTextNode(team.label.replace(/ (\d+)$/, "\u00a0$1")));
     row.appendChild(nom);
 
-    // J, G, P et GA. Sans partie jouée, seul J dit quelque chose.
     var cols = team.jouees
       ? [String(team.jouees), String(team.gagnees), String(team.perdues), fmtSigne(team.ga)]
       : ["0", "–", "–", "–"];
@@ -1729,10 +1501,6 @@
       class: "rank-score" + (team.jouees ? "" : " vide"),
       text: team.jouees ? fmtMoyenne(team.moyenne) : "–"
     }));
-    // Pour qui écoute la page, la ligne se lit en une phrase : l'en-tête de
-    // colonnes est caché aux lecteurs d'écran, et des nombres seuls ne disent
-    // pas ce qu'ils comptent.
-    // La zone y est dite en mots : le liseré n'est qu'une couleur.
     var zoneDite = zone && ZONES_DITES[zone] ? ", " + ZONES_DITES[zone] : "";
     row.setAttribute("aria-label", (team.jouees
       ? ["Rang " + rang, team.label, compte(team.jouees, "partie") + " jouée" + (team.jouees > 1 ? "s" : ""),
@@ -1745,10 +1513,7 @@
     item.appendChild(row);
 
     var plus = el("div", { class: "rank-plus" + (teinte ? " teinte-" + teinte : ""), id: idPlus });
-    // Le nom officiel d'abord : la ligne ne porte que le nom court.
     plus.appendChild(el("div", { class: "rank-nom", text: team.nomOfficiel }));
-    // Les joueurs de l'équipe, tels que déclarés à la ligue, en premier :
-    // c'est ce qu'on vient chercher en touchant la ligne.
     if (lastData && lastData.joueurs) {
       var noms = lastData.joueurs(team.clubCode, team.cat, team.numero);
       var joueurs = el("div", { class: "rank-joueurs" + (noms ? "" : " inconnus") });
@@ -1767,8 +1532,6 @@
       detail = "aucune partie jouée";
     }
     plus.appendChild(el("div", { class: "rank-detail", text: detail }));
-    // La page de l'équipe : ses parties, sa prochaine partie et de quoi
-    // joindre son responsable. Même clé que equipe.html, sans la poule.
     plus.appendChild(el("a", {
       class: "voir-equipe",
       href: "equipe.html?equipe=" + encodeURIComponent([team.spec, team.cat, team.clubCode, team.numero].join("|")),
@@ -1789,10 +1552,6 @@
     return item;
   }
 
-  // Chaque poule d'une série a sa teinte, dans l'ordre des poules, pour voir
-  // d'un coup d'œil d'où vient chaque équipe, au classement général comme au
-  // tableau des quarts. Quatre teintes, qui reviennent au-delà de quatre
-  // poules ; le numéro reste écrit. Renvoie { poule: 1 à 4 }.
   function teintesPoules(teams) {
     var teintes = {};
     teams.map(function (t) { return t.poule; })
@@ -1802,10 +1561,6 @@
     return teintes;
   }
 
-  // Une carte par groupe classé : une poule, ou une catégorie entière en mode
-  // général. Le titre dit toujours de quoi il s'agit, sans quoi deux tables
-  // côte à côte seraient impossibles à distinguer.
-  // avecAide : première carte de la page, qui dit qu'on peut toucher une ligne.
   function buildPouleCard(groupe, avecAide) {
     var carte = el("div", { class: "poule-card" });
     var head = el("div", { class: "poule-head" });
@@ -1814,8 +1569,6 @@
     if (groupe.sousTitre) head.appendChild(el("span", { class: "poule-sub", text: groupe.sousTitre }));
     carte.appendChild(head);
 
-    // En-tête de colonnes, pour les yeux : chaque ligne porte sa phrase
-    // complète pour qui écoute la page.
     var entete = el("div", { class: "rank-head", "aria-hidden": "true" });
     ["#", "Équipe", "J", "G", "P", "GA", "Moy.", ""].forEach(function (t) { entete.appendChild(el("span", { text: t })); });
     carte.appendChild(entete);
@@ -1823,11 +1576,6 @@
 
     var teintes = filterState.mode === "general" ? teintesPoules(groupe.teams) : {};
 
-    // Les zones se lisent poule par poule : elles n'ont aucun sens sur une
-    // table générale, où les poules sont fusionnées. Une équipe qui n'a pas
-    // encore joué n'en a pas : elle ferme la carte sans être dernière pour
-    // autant. Les poules finies, elle a la sienne (que des
-    // forfaits : elle ferme le classement).
     var classees = trierClassement(groupe.teams);
     var finies = classees.length > 0 && partiesRestantes(classees[0].spec, classees[0].cat).length === 0;
     classees.forEach(function (t, idx) {
@@ -1838,9 +1586,6 @@
     return carte;
   }
 
-  // Les valeurs possibles dépendent des données reçues : les pastilles sont
-  // reconstruites à partir de l'ensemble complet des équipes, jamais des
-  // équipes déjà filtrées. Une valeur inconnue de l'état démarre active.
   function renderSpecChips(teams) {
     var container = document.getElementById("filterSpecs");
     var vues = {};
@@ -1865,9 +1610,6 @@
     saveFilterState();
   }
 
-  // En mode "général", les poules d'une même catégorie sont fusionnées : une
-  // équipe n'apparaît qu'une fois, ses compteurs étant déjà ceux de sa poule
-  // unique. En mode "par poule", une carte par poule.
   function grouper(teams) {
     var groupes = {};
     teams.forEach(function (t) {
@@ -1908,15 +1650,10 @@
       });
   }
 
-  // ---------------------------------------------------------------
-  // Phases finales : prévision des quarts et simulation
-  // ---------------------------------------------------------------
   function memeSerie(spec, cat) {
     return function (x) { return x.spec === spec && x.cat === cat; };
   }
 
-  // Parties de poule d'une série encore sans score réel : celles qu'on peut
-  // simuler. Toujours lues sur les données reçues, jamais sur les simulées.
   function partiesRestantes(spec, cat) {
     return lastData.rencontres.filter(function (row) {
       return estPhaseDePoules(row) &&
@@ -1931,8 +1668,6 @@
     return !!s && /^\d+$/.test(s.cr) && /^\d+$/.test(s.cv);
   }
 
-  // Une simulation ne remplace jamais un vrai score : si la ligue publie le
-  // résultat entre-temps, c'est lui qui compte.
   function avecSimulation(rencontres) {
     return rencontres.map(function (row) {
       var s = simulation[row.oid];
@@ -1947,8 +1682,6 @@
     }).length;
   }
 
-  // Écarts réels de la série, par équipe puis par adversaire : ce que dit
-  // « qui a battu qui, et de combien ». Les simulations n'y entrent pas.
   function ecartsReels(spec, cat) {
     var ecarts = {};
     lastData.rencontres.forEach(function (row) {
@@ -1972,10 +1705,6 @@
     return liste.reduce(function (s, x) { return s + x; }, 0) / liste.length;
   }
 
-  // Pronostic d'une partie restante, marge vue du receveur : la confrontation
-  // directe si elle a déjà eu lieu, sinon les adversaires communs, sinon la
-  // forme (moyenne de points, puis goal average moyen). null quand rien ne
-  // départage : la partie reste au visiteur.
   function pronostiquer(row, ecarts, forme) {
     var a = cleRencontre(row, true), b = cleRencontre(row, false);
     var ea = ecarts[a] || {}, eb = ecarts[b] || {};
@@ -2006,8 +1735,6 @@
     return { cr: marge > 0 ? gagnant : perdant, cv: marge > 0 ? perdant : gagnant, prono: raison };
   }
 
-  // « Le prono du comptoir » : remplit les parties restantes de la série
-  // encore libres, sans toucher à celles déjà simulées à la main.
   function contexteStats(spec, cat) {
     var forme = {};
     buildStandings(lastData.rencontres, lastData.clubMap).forEach(function (t) {
@@ -2057,17 +1784,9 @@
     renderResults(lastTeams);
   }
 
-  // ---------------------------------------------------------------
-  // Mon chemin vers les quarts : toutes les issues des parties de poule
-  // restantes, en victoires et défaites, d'après les seuls résultats réels.
-  // Les nuls ne sont pas envisagés ; à égalité de moyenne, c'est le goal
-  // average qui tranche, et lui dépend des scores : on le dit, sans deviner.
-  // ---------------------------------------------------------------
-  var CHEMIN_MAX_PARTIES = 16;   // 65 536 issues : au-delà, trop tôt pour conclure
+  var CHEMIN_MAX_PARTIES = 16;
   var cheminCache = {};
 
-  // { texte, scenario } : scenario, quand il y en a un à montrer, est l'issue
-  // qualifiante la plus probable selon le comptoir.
   function cheminVersQuarts(t) {
     var cle = teamKey(t.spec, t.cat, t.poule, t.clubCode, t.numero);
     if (!(cle in cheminCache)) {
@@ -2095,14 +1814,9 @@
 
     var miennes = parties.filter(function (m) { return m.a === moi || m.b === moi; }).length;
     var equipes = Object.keys(base);
-    // Par nombre de victoires de mon équipe : issues qualifiées, au goal
-    // average, éliminées, et pour les qualifiées, les résultats qu'elles ont
-    // toutes en commun (bit à bit : vainqueur receveur à 1).
     var parVictoires = [];
     for (var k = 0; k <= miennes; k++) parVictoires.push({ ok: 0, ga: 0, ko: 0, et: -1, ou: 0 });
 
-    // L'avis du comptoir sur chaque partie, pour retenir parmi les issues
-    // qualifiantes celle qui le contredit le moins.
     var ctx = contexteStats(t.spec, t.cat), avisMasque = 0, avisBits = 0;
     var pronos = parties.map(function (m, i) {
       var p = pronostiquer(m.row, ctx.ecarts, ctx.forme);
@@ -2151,8 +1865,6 @@
     }
     if (somme("ko") === total) return "❌ Plus de quart possible, même en gagnant tout. Reste l'honneur… et la tournée de consolation 🍻";
 
-    // Victoires qui qualifient à coup sûr, quels que soient les autres résultats.
-    // Et celles qui, au pire, laissent le goal average trancher.
     var sur = null, surGa = null;
     for (k = miennes; k >= 0 && !parVictoires[k].ga && !parVictoires[k].ko; k--) sur = k;
     for (k = miennes; k >= 0 && !parVictoires[k].ko; k--) surGa = k;
@@ -2164,8 +1876,6 @@
                            : k + " de vos " + miennes + " parties";
     }
     function que(nom) { return (/^[aeiouyéèêàâîôû]/i.test(nom) ? "qu'" : "que ") + nom; }
-    // Résultats communs à toutes les issues qualifiées avec k victoires :
-    // ceux sans lesquels ça ne passe pas.
     function conditions(k) {
       var v = parVictoires[k], liste = [];
       parties.forEach(function (m, i) {
@@ -2173,7 +1883,6 @@
         var toujours = (v.et & bit) ? true : (!(v.ou & bit) ? false : null);
         if (toujours === null) return;
         var g = toujours ? m.a : m.b, p = toujours ? m.b : m.a;
-        // Mes propres parties d'abord : c'est ce qui dépend de nous.
         if (g === moi) { if (k < miennes) liste.unshift("que vous battiez " + base[p].label); }
         else if (p !== moi) liste.push(que(base[g].label) + " batte " + base[p].label);
       });
@@ -2201,8 +1910,6 @@
     return "⚖️ Au mieux, ça se jouera au goal average" + (miennes ? " : gagnez " + sur_n(miennes) + ", et largement." : ".");
   }
 
-  // Remplace la simulation de la poule par le scénario qualifiant retenu :
-  // les parties où il suit le comptoir en gardent le score et l'étiquette.
   function montrerScenario(t, chemin) {
     var cle = t.spec + "|" + t.cat;
     partiesRestantes(t.spec, t.cat).forEach(function (r) {
@@ -2225,7 +1932,7 @@
     try {
       var liste = JSON.parse(localStorage.getItem(MES_EQUIPES_KEY));
       if (Array.isArray(liste)) liste.forEach(function (k) { if (typeof k === "string") suivies[k] = true; });
-    } catch (e) { /* stockage indisponible ou corrompu : aucune équipe suivie */ }
+    } catch (e) { }
     return suivies;
   }
 
@@ -2235,18 +1942,12 @@
 
   function ordinal(rang) { return rang === 1 ? "1er" : rang + "e"; }
 
-  // Tableau des quarts d'une série, à partir du classement de ses deux
-  // poules. null quand la série n'a pas exactement deux poules. Une place
-  // n'est occupée que par une équipe qui a joué : pas de qualifiée au seul
-  // ordre alphabétique.
   function tableauQuarts(teams) {
     var parPoule = {};
     teams.forEach(function (t) { (parPoule[t.poule] = parPoule[t.poule] || []).push(t); });
     var poules = Object.keys(parPoule).sort(function (a, b) { return a.localeCompare(b, "fr", { numeric: true }); });
     if (poules.length !== 2) return { nbPoules: poules.length, quarts: null };
     var classees = poules.map(function (p) { return trierClassement(parPoule[p]); });
-    // Poule et rang de chaque équipe classée, pour placer au tableau une
-    // équipe que la ligue a mise dans un autre quart que la prévision.
     var places = {};
     classees.forEach(function (liste, p) {
       liste.forEach(function (t, k) { if (t.jouees) places[idClubEquipe(t.clubCode, t.numero)] = { poule: poules[p], rang: k + 1, team: t }; });
@@ -2255,7 +1956,6 @@
       nbPoules: 2,
       places: places,
       quarts: QUARTS.map(function (q, i) {
-        // Poule 1 au-dessus, poule 2 en dessous, comme le tableau de la ligue.
         var cotes = [[0, q[0]], [1, q[1]]];
         return {
           num: i + 1,
@@ -2272,11 +1972,6 @@
     return String(club || "").trim() + "|" + String(equipe || "").trim();
   }
 
-  // Parties réelles des phases finales d'une série (quarts, demies, finale),
-  // jamais simulées. Une partie sans score ne compte que poules finies
-  // ("poulesFinies") : la ligue inscrit parfois des équipes d'avance, à tort
-  // (voir Parties). Le vainqueur se lit aux scores chiffrés ; un forfait
-  // garde son score publié, sans vainqueur déduit.
   function partiesFinales(rencontres, spec, cat, poulesFinies) {
     var res = {};
     res[PHASE_QUARTS] = []; res[PHASE_DEMIES] = []; res[PHASE_FINALE] = [];
@@ -2296,11 +1991,6 @@
     return res;
   }
 
-  // Le tableau des quarts, complété des parties réelles des phases finales :
-  // équipes que la ligue a placées, scores, vainqueurs portés en demie puis
-  // en finale. Chaque duel (quart, demie, finale) a deux côtés et, une fois
-  // la partie connue, sa partie orientée comme ses côtés. "restantes" : les
-  // parties de poule de la série encore sans score.
   function tableauFinal(rencontres, spec, cat, teams, restantes) {
     var tableau = tableauQuarts(teams);
     if (!tableau.quarts) return tableau;
@@ -2318,18 +2008,11 @@
     }
     function cote(id) { var x = places[id]; return { poule: x.poule, rang: x.rang, team: x.team }; }
 
-    // Les phases finales ont commencé dès qu'un de leurs scores est publié.
-    // Avant, une demie ou une finale inscrite sans score est ignorée : la
-    // ligue ne peut pas encore en connaître les équipes.
     var commence = [PHASE_QUARTS, PHASE_DEMIES, PHASE_FINALE].some(function (ph) {
       return finales[ph].some(function (p) { return p.scores; });
     });
     if (!commence) { finales[PHASE_DEMIES] = []; finales[PHASE_FINALE] = []; }
 
-    // Quarts : une partie réelle se range au quart où la prévision place
-    // l'une de ses équipes. Si la ligue a croisé autrement, l'autre équipe y
-    // prend sa place et celle qu'elle remplace prend la sienne, pour que
-    // chaque équipe reste une seule fois au tableau.
     var pris = {};
     function placeAuQuart(id) {
       for (var i = 0; i < tableau.quarts.length; i++) {
@@ -2364,7 +2047,6 @@
       ancre.q.partie = partieOrientee(p, ordre);
     });
 
-    // Quart (1 à 4) d'une équipe, pour ranger une demie ou la finale.
     function quartDe(id) { var x = placeAuQuart(id); return x ? x.q.num : null; }
 
     tableau.demies = DEMIES.map(function (d, i) {
@@ -2375,9 +2057,6 @@
         })
       };
     });
-    // Une demie ou la finale réelle nomme ses équipes : elles prennent leur
-    // côté, même là où les quarts disaient autre chose, pour que le score
-    // publié soit en face de la bonne équipe.
     function placerPartie(duel, p, k0) {
       [0, 1].forEach(function (j) {
         if (places[p.ids[j]]) duel.cotes[j === 0 ? k0 : 1 - k0].team = places[p.ids[j]].team;
@@ -2392,7 +2071,6 @@
       });
       if (!demie) return;
       var d = DEMIES[demie.num - 1];
-      // Côté de la demie de la première équipe de la partie.
       placerPartie(demie, p, d.indexOf(qs[0]) !== -1 ? d.indexOf(qs[0]) : 1 - d.indexOf(qs[1]));
     });
 
@@ -2403,7 +2081,6 @@
     };
     var p = finales[PHASE_FINALE][0];
     if (p) {
-      // Moitié haute (Q1, Q2) ou basse (Q3, Q4) de chaque finaliste.
       var moities = p.ids.map(function (id) { var n = quartDe(id); return n === null ? null : (DEMIES[0].indexOf(n) !== -1 ? 0 : 1); });
       var k0 = moities[0] !== null ? moities[0] : (moities[1] !== null ? 1 - moities[1] : -1);
       if (k0 !== -1) placerPartie(tableau.finale, p, k0);
@@ -2413,9 +2090,6 @@
     return tableau;
   }
 
-  // Chances de chaque côté d'un duel, en %, d'après les seuls résultats
-  // réels de poule (les simulations n'y entrent pas, comme au comptoir).
-  // null tant qu'un des deux côtés n'a pas de partie réelle.
   function chancesQuart(q, forme) {
     var f = q.cotes.map(function (c) {
       return c.team && forme[teamKey(c.team.spec, c.team.cat, c.team.poule, c.team.clubCode, c.team.numero)];
@@ -2427,9 +2101,6 @@
     return [haut, 100 - haut];
   }
 
-  // Un côté d'un duel : son étiquette (rang de poule au quart, « V.Q1 » en
-  // demie), l'équipe, puis son score si la partie est jouée, sinon ses
-  // chances. Le vainqueur est marqué, le battu grisé.
   function buildSlot(cote, suivies, chances, teinte, score) {
     var t = cote.team;
     var suivie = t && estSuivie(suivies, t.spec, t.cat, t.clubCode, t.numero);
@@ -2455,8 +2126,6 @@
     return side;
   }
 
-  // Une rangée du tableau : numéro du duel (Q1, D1, F) et ses deux côtés.
-  // Rend vrai si des chances y sont affichées.
   function buildDuel(duel, numero, classe, suivies, forme, teintes) {
     var joue = duel.partie && duel.partie.scores;
     var chances = joue ? null : chancesQuart(duel, forme);
@@ -2476,10 +2145,6 @@
     return { row: row, chances: !!chances };
   }
 
-  // Les quarts découlent du classement des poules, réel ou simulé : la carte
-  // est une prévision tant qu'une partie de poule reste sans score. Dès que
-  // les phases finales ont commencé, elle montre aussi leurs scores réels, et
-  // les demies puis la finale sous les quarts.
   function buildFinalesCard(spec, cat, teams) {
     var restantes = partiesRestantes(spec, cat);
     var simulees = restantes.filter(function (r) { return simValide(simulation[r.oid]); }).length;
@@ -2511,15 +2176,12 @@
       var grille = el("div", { class: "tableau" });
       var colonne = el("div", { class: "tableau-quarts" });
       var rangees = [];
-      var mienQ = null;   // numéro du quart d'une équipe suivie, pour surligner son chemin
+      var mienQ = null;
       var forme = contexteStats(spec, cat).forme;
       var avecChances = false;
       tableau.quarts.forEach(function (q) {
-        // Un trait plus marqué sépare les deux moitiés du tableau, Q1-Q2 et
-        // Q3-Q4, qui donnent chacune une demie.
         var duel = buildDuel(q, "Q" + q.num, q.num === DEMIES[1][0] ? "moitie" : "", suivies, forme, teintes);
         if (duel.chances) avecChances = true;
-        // Le chemin d'une équipe suivie s'arrête quand elle perd son quart.
         q.cotes.forEach(function (c, i) {
           var battue = q.partie && q.partie.scores && q.partie.vainqueur !== null && q.partie.vainqueur !== i;
           if (mienQ === null && !battue && c.team && estSuivie(suivies, c.team.spec, c.team.cat, c.team.clubCode, c.team.numero)) mienQ = q.num;
@@ -2528,21 +2190,17 @@
         rangees.push(duel.row);
       });
       grille.appendChild(colonne);
-      // Ni quand elle perd sa demie : le trait vers la finale n'est plus le sien.
       var battueEnDemie = false;
       if (mienQ !== null) {
         var dm = tableau.demies[DEMIES[0].indexOf(mienQ) !== -1 ? 0 : 1];
         var battu = dm.partie && dm.partie.vainqueur !== null && dm.cotes[1 - dm.partie.vainqueur].team;
         var vainqueur = battu && dm.cotes[dm.partie.vainqueur].team;
-        // Deux équipes suivies l'une contre l'autre : le chemin reste celui du vainqueur.
         battueEnDemie = !!(battu && estSuivie(suivies, battu.spec, battu.cat, battu.clubCode, battu.numero) &&
           !(vainqueur && estSuivie(suivies, vainqueur.spec, vainqueur.cat, vainqueur.clubCode, vainqueur.numero)));
       }
       grille.appendChild(buildArbre(colonne, rangees, mienQ, battueEnDemie));
       carte.appendChild(grille);
       if (commence) {
-        // Demies puis finale, sous les quarts : les vainqueurs y montent au
-        // fil des scores publiés.
         var suite = el("div", { class: "tableau-suite" });
         suite.appendChild(el("div", { class: "tableau-titre", text: "1/2 finales" }));
         tableau.demies.forEach(function (dm) {
@@ -2572,9 +2230,6 @@
     return carte;
   }
 
-  // Arbre des demies et de la finale, à droite des quarts. Les étapes sont
-  // posées et les traits tracés d'après le milieu réel de chaque quart, et
-  // retracés quand la carte change de taille (nom long, rotation d'écran).
   var SVG_NS = "http://www.w3.org/2000/svg";
 
   function buildArbre(colonne, rangees, mienQ, battueEnDemie) {
@@ -2632,9 +2287,6 @@
     return arbre;
   }
 
-  // Ce que le classement, réel ou simulé, donne pour chaque équipe suivie de
-  // la série : son rang et son quart. C'est la question qu'on se pose en
-  // simulant, la réponse est donc sous les yeux, au-dessus des parties.
   function majImpact(zone) {
     var bloc = zone.impact;
     if (!bloc) return;
@@ -2694,9 +2346,6 @@
     zone.compteur.classList.toggle("zero", n === 0);
   }
 
-  // Le simulateur est construit une fois par rendu complet, puis laissé en
-  // place : recalculer le classement ne le reconstruit pas, sans quoi chaque
-  // chiffre tapé ferait perdre le champ en cours de saisie.
   function buildSimulateur(zone) {
     var spec = zone.spec, cat = zone.cat;
     var restantes = partiesRestantes(spec, cat);
@@ -2720,7 +2369,6 @@
     toggle.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 256 256" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>');
     carte.appendChild(toggle);
 
-    // Visible même replié : on voit d'emblée où en est son équipe.
     zone.impact = el("div", { class: "sim-impact" });
     carte.appendChild(zone.impact);
 
@@ -2736,16 +2384,13 @@
       return estSuivie(suivies, spec, cat, row.club_rec, row.equip_rec) || estSuivie(suivies, spec, cat, row.club_vis, row.equip_vis);
     }
 
-    // En tête de liste : on n'a pas à dérouler toutes les parties pour le voir.
     var stats = el("button", { type: "button", class: "sim-stats", text: "🍻 Le prono du comptoir" });
     stats.addEventListener("click", function () { appliquerStats(spec, cat); });
-    // « Tout effacer » aussi en haut : on défait le prono sans redescendre.
     var effacerHaut = el("button", { type: "button", class: "sim-reset", text: "Tout effacer" });
     effacerHaut.addEventListener("click", effacerSimulation);
     corps.appendChild(el("div", { class: "sim-actions" }, [stats, effacerHaut]));
     if (pronoMessage[cle]) corps.appendChild(el("p", { class: "sim-stats-msg", text: pronoMessage[cle] }));
 
-    // Les parties de mes équipes d'abord, puis par poule.
     var liste = el("div", { class: "sim-liste" });
     restantes.slice().sort(function (a, b) {
       var m = (mienne(b) ? 1 : 0) - (mienne(a) ? 1 : 0);
@@ -2808,7 +2453,6 @@
         c.marque.textContent = gagne ? "✓ GAGNE" : "";
       });
       bloc.classList.toggle("simulee", complet);
-      // Une partie retouchée à la main n'est plus le prono du comptoir.
       prono.hidden = !(complet && s.prono);
       prono.textContent = "🍻 Comptoir";
       prono.title = s.prono ? "Prono du comptoir : " + s.prono : "";
@@ -2850,7 +2494,6 @@
         "aria-label": "Score simulé"
       });
 
-      // Toucher le vainqueur déjà choisi annule la simulation de la partie.
       c.bouton.addEventListener("click", function () {
         var s = valeurs();
         if (simValide(s) && parseInt(s[c.champ], 10) > parseInt(s[c.autre], 10)) {
@@ -2872,8 +2515,6 @@
         copie[c.champ] = c.input.value.replace(/\D/g, "");
         if (copie.cr === "" && copie.cv === "") delete simulation[oid];
         else simulation[oid] = copie;
-        // Le champ en cours de saisie n'est pas réécrit : seuls les boutons
-        // suivent, et le classement au-dessus.
         majBoutons();
         changer();
       });
@@ -2912,9 +2553,6 @@
     slot.appendChild(b);
   }
 
-  // Le simulateur, sous les quarts, peut être long : après une simulation,
-  // on remonte aux quarts d'un geste. Vise la série de la dernière partie
-  // simulée, sous l'en-tête collant qui masquerait le haut de la carte.
   var derniereSerieSimulee = null;
 
   function voirQuarts() {
@@ -2929,8 +2567,6 @@
     window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
 
-  // Le bouton flottant ne sert que pendant une simulation, et seulement quand
-  // les quarts de la série simulée ne sont pas déjà à l'écran.
   function majFabQuarts() {
     var fab = document.getElementById("voirQuartsFab");
     var visible = false;
@@ -2940,8 +2576,6 @@
         if ((z.spec + "|" + z.cat) !== derniereSerieSimulee) return;
         var carte = z.el.querySelector(".finales-card");
         if (!carte) return;
-        // « À l'écran » : au moins la moitié de la carte, un bout de note en
-        // haut de l'écran ne compte pas.
         var r = carte.getBoundingClientRect();
         var vu = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
         if (vu > Math.min(r.height, window.innerHeight) / 2) visible = false;
@@ -2950,16 +2584,10 @@
     fab.hidden = !visible;
   }
 
-  // Zones de classement de chaque série affichée, recalculées en place à
-  // chaque résultat simulé.
   var zonesClassement = [];
 
   var LIBELLES_ZONES = { quarts: "Quarts", barrage: "Barrage" };
 
-  // Sous les poules d'une série : ce que disent les liserés, avec leurs rangs,
-  // puis le sens des colonnes et la règle du classement. Les rangs s'écrivent
-  // en chiffres quand toutes les poules ont la même taille, sinon en mots
-  // (« avant-dernier »), pour rester justes dans chaque poule.
   function buildLegende(zone, groupes) {
     var legende = el("div", { class: "legende-classement" });
     if (filterState.mode === "poule") {
@@ -2990,8 +2618,6 @@
   function remplirZone(zone) {
     zone.el.innerHTML = "";
     var teams = lastTeams.filter(memeSerie(zone.spec, zone.cat));
-    // Dans l'ordre de la saison : le classement des poules, les quarts qui en
-    // découlent, puis le simulateur, qui ferme la série.
     var groupes = grouper(teams);
     groupes.forEach(function (g, i) { zone.el.appendChild(buildPouleCard(g, zone === zonesClassement[0] && i === 0)); });
     zone.el.appendChild(buildLegende(zone, groupes));
@@ -3023,8 +2649,6 @@
       return;
     }
 
-    // Une zone par série : ses cartes de classement, sa prévision des quarts,
-    // puis son simulateur, qui reste en place quand la zone est recalculée.
     var series = {};
     visibles.forEach(function (t) { series[t.spec + "|" + t.cat] = { spec: t.spec, cat: t.cat }; });
     Object.keys(series).map(function (k) { return series[k]; })
@@ -3042,9 +2666,6 @@
       });
   }
 
-  // ---------------------------------------------------------------
-  // Orchestration
-  // ---------------------------------------------------------------
   function formatTime(ts) {
     var d = new Date(ts);
     return d.toLocaleDateString("fr-FR") + " à " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -3077,16 +2698,11 @@
       renderResults(lastTeams);
     }
 
-    // 1) Ce que le cache sait déjà est affiché tout de suite, sans attendre le
-    //    réseau : l'API met environ deux secondes à répondre, et la source ne
-    //    se synchronise qu'une fois par nuit.
     var holder = {};
     var rendu = false;
     var signatureRendue = null;
     var sansJoueurs = false;
     var compoCache = null;
-    // Seul le dernier chargement lancé affiche : deux Rafraîchir rapprochés
-    // ne doivent pas laisser une réponse en retard défaire la plus récente.
     var tour = ++dernierTour;
 
     fetchLiveData(viaCache(holder)).then(function (data) {
@@ -3097,10 +2713,7 @@
       sansJoueurs = data.joueursIncomplets;
       if (!sansJoueurs) compoCache = { joueurs: data.joueurs, taille: data.tailleCompo };
     }).catch(function () {
-      // Cache incomplet : il n'y a rien à afficher avant la réponse réseau.
     }).then(function () {
-      // 2) Rafraîchissement, sauf si le cache vient tout juste d'être écrit et
-      //    qu'il a les compositions.
       if (tour !== dernierTour) return;
       if (rendu && !forceRefresh && !sansJoueurs && (Date.now() - holder.fetchedAt) < CACHE_TTL_MS) return;
 
@@ -3109,7 +2722,6 @@
       return fetchLiveData(viaReseau(forceRefresh ? 0 : CACHE_TTL_MS)).then(function (data) {
         if (skeletonTimer) clearTimeout(skeletonTimer);
         if (tour !== dernierTour) return;
-        // Compositions en échec sur le réseau : celles du cache restent.
         if (data.joueursIncomplets && compoCache) {
           data.joueurs = compoCache.joueurs;
           data.tailleCompo = compoCache.taille;
@@ -3178,17 +2790,11 @@
 (function () {
   "use strict";
 
-  // Le pli du bloc Filtres est commun à toutes les pages : replié dans la vue
-  // « par date », il le reste après la bascule vers « par équipe ».
   var CLE_PLI = "lidfpb_filters_open_v1";
   var bouton = document.getElementById("filtersToggle");
   var corps = document.getElementById("filtersBody");
   if (!bouton || !corps) return;
 
-  // Replié, le bloc garde sous son titre ce qui est filtré : seulement ce qui
-  // s'écarte du réglage par défaut, et au plus RECAP_MAX éléments, la suite
-  // comptée (« +2 »). Dans un groupe, la liste la plus courte l'emporte :
-  // « sans 17h » plutôt que les six autres heures.
   var RECAP_MAX = 3;
   var recap = document.createElement("span");
   recap.className = "filters-recap";
@@ -3199,16 +2805,12 @@
   function elementsRecap() {
     var liste = [];
     corps.querySelectorAll(".filter-group").forEach(function (g) {
-      // Une pastille cachée (heure impossible pour les jours choisis) ne
-      // compte pas.
       var chips = [].slice.call(g.querySelectorAll(".filter-chip")).filter(function (c) { return !c.hidden; });
       var actives = chips.filter(function (c) { return c.classList.contains("active"); });
       var autres = chips.filter(function (c) { return !c.classList.contains("active"); });
       if (g.hasAttribute("data-recap-choix")) {
-        // Un seul choix parmi plusieurs : rien à dire tant que c'est le défaut.
         actives.forEach(function (c) { if (!c.hasAttribute("data-recap-defaut")) liste.push(libelle(c)); });
       } else if (g.hasAttribute("data-recap-bascule")) {
-        // Une pastille seule qui s'allume, comme « Masquer les parties passées ».
         actives.forEach(function (c) { liste.push(libelle(c)); });
       } else if (!actives.length && chips.length) {
         liste.push(g.getAttribute("data-recap-vide") || "rien");
@@ -3240,24 +2842,19 @@
     if (!ouvert) majRecap();
   }
 
-  // Les pastilles changent au toucher, ou sont reconstruites à l'arrivée des
-  // données : le résumé suit dans les deux cas.
   if (window.MutationObserver) {
     new MutationObserver(majRecap).observe(corps, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "hidden"] });
   }
   corps.addEventListener("change", majRecap);
 
-  // Replié par défaut, pour laisser l'écran aux résultats : seul un geste du
-  // visiteur l'ouvre, et il reste ouvert sur les quatre pages tant qu'il ne
-  // l'a pas refermé.
   var ouvert = false;
-  try { if (localStorage.getItem(CLE_PLI) === "1") ouvert = true; } catch (e) { /* stockage indisponible : on reste replié */ }
+  try { if (localStorage.getItem(CLE_PLI) === "1") ouvert = true; } catch (e) { }
   appliquer(ouvert);
 
   bouton.addEventListener("click", function () {
     ouvert = !ouvert;
     appliquer(ouvert);
-    try { localStorage.setItem(CLE_PLI, ouvert ? "1" : "0"); } catch (e) { /* pas bloquant */ }
+    try { localStorage.setItem(CLE_PLI, ouvert ? "1" : "0"); } catch (e) { }
   });
 })();
 </script>

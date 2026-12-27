@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Trinquet Paris & championnats — LIDFPB</title>
-<!-- Aperçu de partage : la même carte que Découvrir, quel que soit le lien
-     envoyé (spec decouvrir). Sans og:url, le lien ouvre bien cette page. -->
 <meta name="description" content="Votre prochaine partie, votre rang de poule et les créneaux libres du Trinquet Paris, repris chaque heure du site de la ligue. Gratuit, sans compte, sur votre téléphone.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -17,14 +15,9 @@
 <meta property="og:image:alt" content="Toute la saison de votre équipe, en un coup d'œil : aperçu du site sur un téléphone">
 <meta name="twitter:card" content="summary_large_image">
 <script>
-  // Première visite (spec accueil) : un appareil qui n'a encore rien gardé du
-  // site part d'abord sur la présentation. La marque est posée avant de
-  // partir et relue : sans stockage possible, pas de renvoi, donc pas de
-  // boucle entre les deux pages.
   (function () {
     try {
       for (var i = 0; i < localStorage.length; i++) {
-        // Le thème choisi n'est qu'un réglage d'affichage, pas une visite.
         var cle = String(localStorage.key(i));
         if (cle.indexOf("lidfpb_") === 0 && cle !== "lidfpb_theme_v1") return;
       }
@@ -38,11 +31,6 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1f1f1f">
 <script>
-  // Thème clair ou sombre (spec apparence) : le téléphone décide, sauf choix
-  // fait avec le bouton soleil/lune de l'en-tête, gardé sur l'appareil.
-  // Revenir au thème du téléphone efface le choix : le site le suit de
-  // nouveau. Posé avant l'affichage pour ne jamais montrer l'autre thème un
-  // instant. Même script dans chaque page.
   (function () {
     var CLE = "lidfpb_theme_v1";
     var LUNE = '<svg viewBox="0 0 256 256" fill="currentColor" width="19" height="19" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg>';
@@ -54,7 +42,6 @@
     function themeDe(meta) { return /dark/.test(meta.media) ? "sombre" : "clair"; }
     for (var i = 0; i < metas.length; i++) barre[themeDe(metas[i])] = metas[i].getAttribute("content");
     var choisi = null;
-    // Sans stockage, le choix fait sur cette page reste en mémoire.
     function lire() {
       try { var v = localStorage.getItem(CLE); return v === "clair" || v === "sombre" ? v : null; }
       catch (e) { return choisi; }
@@ -64,9 +51,7 @@
     function appliquer() {
       if (choisi) racine.setAttribute("data-theme", choisi === "sombre" ? "dark" : "light");
       else racine.removeAttribute("data-theme");
-      // Barre du navigateur : la couleur du thème affiché, quel que soit le téléphone.
       for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", barre[choisi || themeDe(metas[i])]);
-      // Le compteur recalcule ses couleurs d'équipe sur le thème affiché.
       document.dispatchEvent(new Event("lidfpb-theme"));
       var bouton = document.getElementById("themeBtn");
       if (!bouton) return;
@@ -84,14 +69,13 @@
         choisi = voulu === systeme() ? null : voulu;
         try {
           if (choisi) localStorage.setItem(CLE, choisi); else localStorage.removeItem(CLE);
-        } catch (e) { /* pas gardé : vaut pour cette page */ }
+        } catch (e) { }
         appliquer();
       });
       appliquer();
     });
     if (mq && mq.addEventListener) mq.addEventListener("change", appliquer);
     else if (mq && mq.addListener) mq.addListener(appliquer);
-    // Choix changé ailleurs : page revenue par le bouton Retour, ou autre onglet.
     function relire() { choisi = lire(); appliquer(); }
     window.addEventListener("pageshow", function (e) { if (e.persisted) relire(); });
     window.addEventListener("storage", function (e) { if (e.key === CLE || e.key === null) relire(); });
@@ -104,8 +88,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* Manrope hébergée avec le site, comme Découvrir : aucune requête vers un
-     tiers. Licence OFL dans fonts/OFL.txt. */
   @font-face {
     font-family: "Manrope";
     font-style: normal;
@@ -146,8 +128,6 @@
     --titre-a: #666666;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --vert: #009B48;
-    /* Lignes des parties et des équipes, comme Parties et Classement :
-       teinte de chaque poule, rangs du podium. */
     --poule1-text: #9b1c31;
     --poule1-bg: #f8e6ea;
     --poule2-text: #1d4e89;
@@ -163,8 +143,6 @@
     --bronze-text: #8a5524;
     --bronze-bg: #f6e6d8;
   }
-  /* Thème sombre : suit le téléphone, sauf thème clair choisi sur le site (spec apparence). Mêmes
-     valeurs dans chaque page qui porte ces variables. */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
@@ -213,7 +191,6 @@
       --bronze-bg: #3a2618;
     }
   }
-  /* Thème sombre choisi sur le site : mêmes valeurs que le bloc ci-dessus. */
   :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #181818;
@@ -263,9 +240,6 @@
 
   * { box-sizing: border-box; }
 
-  /* États communs : focus visible au clavier, appui marqué, survol sur
-     ordinateur. Courbe de Découvrir : 300 ms pour les couleurs, 500 ms pour
-     le mouvement. */
   a, button, summary, select, input, textarea, label {
     transition: color 300ms var(--ease), background-color 300ms var(--ease),
       border-color 300ms var(--ease), opacity 300ms var(--ease), transform 500ms var(--ease);
@@ -277,15 +251,10 @@
   }
   @media (prefers-reduced-motion: reduce) {
     button:not(:disabled):active { transform: none; }
-    /* Plus de mouvement : les couleurs changent encore, rien ne bouge. */
     a, button, summary, select, input, textarea, label { transition-property: color, background-color, border-color, opacity; }
     svg { transition: none !important; }
   }
 
-  /* Cibles tactiles d'au moins 44 x 44 px : la zone sensible déborde du
-     bouton sans changer son dessin, comme les pastilles du compteur. Pas
-     dans les groupes serrés (puces, icônes de contact) : la zone y mordrait
-     sur le voisin. */
   .ligue-btn, .pill-btn, .icon-btn, .tile-go, .partager, .avis-go { position: relative; }
   :is(.ligue-btn, .pill-btn, .icon-btn, .tile-go, .partager, .avis-go)::after {
     content: "";
@@ -296,7 +265,6 @@
     right: min(0px, (100% - 44px) / 2);
   }
 
-  /* Lien d'évitement : premier arrêt au clavier, visible au focus seulement. */
   .aller-contenu {
     position: absolute;
     left: 16px;
@@ -310,9 +278,6 @@
     text-decoration: none;
   }
   .aller-contenu:focus { top: calc(16px + env(safe-area-inset-top, 0px)); }
-  /* Le contenu suit directement l'en-tête : y aller ne fait pas défiler la
-     page, ce qui le glisserait sous l'en-tête collant. Le focus, lui, passe
-     bien au contenu. */
   #contenu { scroll-margin-top: 100vh; }
 
   body {
@@ -328,15 +293,12 @@
   header {
     background: var(--card-bg);
     border-bottom: 1px solid var(--border);
-    /* 54px en haut : la place des boutons flottants. */
     padding: 54px 16px 12px;
   }
   header h1 {
     margin: 0;
     font-size: 16px;
     font-weight: 700;
-    /* Dégradé de gauche à droite découpé dans le texte, comme le titre de
-       Découvrir. */
     background: linear-gradient(90deg, var(--titre-de), var(--titre-a));
     -webkit-background-clip: text;
     background-clip: text;
@@ -352,9 +314,6 @@
   header .header-sync strong { color: var(--text); }
 
 
-  /* --- Boutons flottants du haut : ligue à gauche, outils à droite.
-     Même recette de verre dépoli que la barre d'onglets du bas, pour que
-     les deux extrémités de l'écran se répondent. --- */
   .header-bar {
     position: fixed;
     top: calc(10px + env(safe-area-inset-top, 0px));
@@ -395,8 +354,6 @@
     font-weight: 700;
   }
   .pill-btn span { line-height: 1; }
-  /* Écrans de 320 px : Rafraîchir en icône seule (son title le nomme), pour
-     que « Site de la ligue » et les trois boutons tiennent sur une ligne. */
   @media (max-width: 339px) { .pill-btn span { display: none; } }
   .icon-btn, .pill-btn {
     justify-content: center;
@@ -422,7 +379,6 @@
   .icon-btn.calc { color: var(--vert); }
   .icon-btn.calc.on { background: #009B48; border-color: #009B48; color: #fff; }
 
-  /* --- Barre d'onglets flottante, verre dépoli facon iOS --- */
   .tab-bar {
     position: fixed;
     left: 12px;
@@ -442,8 +398,6 @@
     z-index: 60;
   }
   .tab-bar a {
-    /* Largeur du libellé, puis le reste partagé : « Classement » tient sur
-       une ligne dès 360 px. */
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
@@ -463,8 +417,6 @@
   }
   .tab-bar a.active { color: var(--accent); background: var(--accent-bg); }
   .tab-bar a:active { opacity: 0.7; }
-  /* Sous 360 px, la barre rogne ses marges pour que les libellés à 12 px
-     tiennent ; rayon des onglets : 24 - 4 = 20 px. */
   @media (max-width: 359px) {
     .tab-bar { left: 6px; right: 6px; padding: 4px; gap: 0; }
     .tab-bar a { padding-left: 0; padding-right: 0; border-radius: 20px; }
@@ -490,8 +442,6 @@
   .banner.doublons ul { margin: 0 0 6px; padding-left: 18px; }
   .banner.doublons li + li { margin-top: 4px; }
 
-  /* Appel à donner son avis, le temps de la campagne : une carte qu'on
-     ferme, pas une fenêtre surgissante. */
   .avis {
     position: relative;
     display: flex;
@@ -506,8 +456,6 @@
     font-size: 14px;
     line-height: 1.4;
   }
-  /* Après la fermeture de la carte, le focus passe aux blocs : sans cadre
-     autour de toute la page. */
   #tiles:focus { outline: none; }
   .avis-emoji { flex: none; font-size: 20px; line-height: 1; }
   .avis-texte { flex: 1 1 auto; min-width: 0; }
@@ -543,7 +491,6 @@
     cursor: pointer;
   }
 
-  /* --- Bloc de tableau de bord --- */
   .tile {
     display: block;
     background: var(--card-bg);
@@ -569,22 +516,15 @@
   .tile-body { padding: 10px 14px; }
   .tile-note { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 0; }
 
-  /* --- Chiffre mis en avant --- */
   .headline { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .headline-value { font-size: 24px; font-weight: 700; line-height: 1.1; }
   .headline-unit { font-size: 14px; font-weight: 600; color: var(--muted); }
 
-  /* Le chevron des lignes qui se déplient, comme sur Parties et Classement :
-     « › » replié, « ⌄ » déplié. */
   .chevron { flex: none; display: flex; color: var(--muted); }
   .chevron svg { transform: rotate(-90deg); transition: transform 500ms var(--ease); }
   [aria-expanded="true"] > .chevron { color: var(--accent); }
   [aria-expanded="true"] > .chevron svg { transform: none; }
 
-  /* --- Lignes des parties ---
-     Celles de la page Parties, sous leur jour : heure, pastille de poule,
-     équipes en noms courts, score, chevron. La série est la couleur de la
-     ligne ; joueurs, série, poule et lieu complet se déplient au toucher. */
   .tile-body.parties { padding: 0; }
   .jour-tete {
     padding: 5px 14px;
@@ -626,7 +566,6 @@
   .match-row-main { flex: 1 1 auto; min-width: 0; }
   .match-row-teams { font-weight: 600; overflow-wrap: anywhere; }
   .match-row-teams .perdant { color: var(--muted); }
-  /* Les parties des équipes suivies : le nom de l'équipe à l'accent. */
   .match-row-teams .moi { color: var(--accent); font-weight: 800; }
   .match-row-score {
     flex: 0 0 auto;
@@ -649,8 +588,6 @@
   .teinte-2 { --teinte: var(--poule2-text); --teinte-bg: var(--poule2-bg); }
   .teinte-3 { --teinte: var(--poule3-text); --teinte-bg: var(--poule3-bg); }
   .teinte-4 { --teinte: var(--poule4-text); --teinte-bg: var(--poule4-bg); }
-  /* Sous les équipes, seulement ce qui sort de l'ordinaire : l'étiquette
-     d'une partie à voir, un lieu inhabituel, un score attendu. */
   .match-sous { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 2px; }
   .match-tag {
     font-size: 12px;
@@ -665,20 +602,12 @@
   .match-lieu { font-size: 12px; font-weight: 600; color: var(--warn-text); }
   .match-attente { font-size: 12px; color: var(--muted); }
   .match-detail { padding: 0 12px 10px 58px; font-size: 14px; }
-  /* Le corps des parties n'a pas de marge : le message de fin de calendrier
-     reprend celle des autres blocs. */
   .fin-calendrier { padding: 10px 14px; }
   .roster-line { line-height: 1.45; margin-bottom: 3px; }
   .roster-line .roster-noms { color: var(--muted); }
   .lien-equipe { color: var(--accent); font-weight: 600; text-decoration: none; }
   .match-where { margin-top: 4px; font-size: 12px; color: var(--muted); }
 
-  /* --- Mes équipes ---
-     Une ligne par équipe, comme au Classement et sur Parties : le rang dans
-     un rond aux couleurs du podium, le nom court, le jour de la prochaine
-     partie, la série en liseré. Au toucher, le rang en clair, l'adversaire,
-     les joueurs et le lien vers la page de l'équipe. Sans équipe suivie, la
-     tuile entière invite à en suivre une. */
   .tile-head a.tile-go { text-decoration: none; }
   .tile-body.equipes { padding: 0; }
   .mes-item { border-left: 4px solid transparent; }
@@ -716,11 +645,8 @@
   .mes-row.or .rank-pos { color: var(--or-text); background: var(--or-bg); }
   .mes-row.argent .rank-pos { color: var(--argent-text); background: var(--argent-bg); }
   .mes-row.bronze .rank-pos { color: var(--bronze-text); background: var(--bronze-bg); }
-  /* Le nom cède la place au jour de la prochaine partie : coupé s'il le
-     faut, pour que la ligne reste une ligne. */
   .mes-nom { flex: 1 1 auto; min-width: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mes-quand { flex: none; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  /* Sous la colonne du nom : 8px de marge, 24px de rang, 8px d'écart. */
   .mes-plus { padding: 0 12px 10px 40px; }
   .mes-info { font-size: 12px; color: var(--muted); line-height: 1.45; margin-bottom: 6px; }
   .mes-info strong { color: var(--text); font-weight: 700; }
@@ -736,8 +662,6 @@
   .rank-joueurs.inconnus { font-weight: 600; font-style: italic; color: var(--muted); }
   .voir-equipe { display: inline-block; margin-top: 4px; font-size: 14px; font-weight: 700; color: var(--accent); text-decoration: none; padding: 4px 0; }
 
-  /* Bloc de la semaine : deux onglets en tête, « Résultats » et « D'ici
-     dimanche ». Le bloc n'est pas un lien, il ne s'allume pas au toucher. */
   .tile.semaine:active { border-color: var(--border); }
   .tile.semaine .tile-head { padding: 6px 10px; align-items: center; }
   .vues { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -753,14 +677,10 @@
     cursor: pointer;
   }
   .vue-btn[aria-selected="true"] { color: var(--accent); background: var(--accent-bg); border-color: var(--accent-border); }
-  /* Sous 360 px, les deux onglets restent sur une ligne en passant à 12 px. */
   @media (max-width: 359px) {
     .vue-btn { font-size: 12px; padding: 6px 9px; }
   }
 
-  /* Pied du bloc de la semaine : le lien vers la page qui prolonge la vue
-     ouverte, et le bouton Partager des parties d'ici dimanche. Il s'accroche
-     sous la tuile. */
   .tile.avec-pied { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
   .tile-pied {
     display: flex;
@@ -795,7 +715,6 @@
   }
   .partager:active { opacity: 0.75; }
 
-  /* --- Barre de progression de la saison --- */
   .progress {
     height: 7px;
     border-radius: 4px;
@@ -827,7 +746,6 @@
   }
   .progress.mini + .split-row { margin-top: 8px; }
   .split-count { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
-  /* Sous une série : une ligne pour les poules, une pour les phases finales. */
   .split-row + .split-row { margin-top: 6px; }
   .split-row.phase { font-weight: 500; color: var(--muted); padding-left: 22px; }
   .progress.mini.phase { margin-left: 24px; }
@@ -876,13 +794,8 @@
   footer p { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
   footer a { color: var(--muted); }
 
-  /* --- Grand écran (spec apparence) ---
-     Sous 1000 px, téléphone même à l'horizontale ou tablette en portrait :
-     une seule colonne, comme sur un téléphone. Au-delà, la page s'élargit et
-     ses blocs se rangent côte à côte. */
   @media (min-width: 1000px) {
     main { max-width: 1400px; padding-left: 24px; padding-right: 24px; }
-    /* L'en-tête s'aligne sur le contenu centré (1400 - 2 x 24 px). */
     header { padding-left: max(16px, calc((100% - 1352px) / 2)); padding-right: max(16px, calc((100% - 1352px) / 2)); }
     .header-bar { left: max(12px, calc((100% - 1352px) / 2 - 4px)); right: max(12px, calc((100% - 1352px) / 2 - 4px)); }
     #tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
@@ -915,7 +828,7 @@
 
   <footer>
     <p><a href="decouvrir.html">Présenter le site à un joueur</a></p>
-    <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème</a> · <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a> · Version 2026.11.23.2</p>
+    <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème</a> · <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a> · Version 2026.12.27</p>
   </footer>
 </main>
 
@@ -932,18 +845,11 @@
 (function () {
   "use strict";
 
-  // ---------------------------------------------------------------
-  // Configuration
-  // ---------------------------------------------------------------
   var API_BASE = "https://script.google.com/macros/s/AKfycbw1s6iOk3L6yHAoFPtXvrZvyIhNHl-2nz5Q6BNDPmTuVAkXfo9nuYivvfyb-KJDtzr_/exec";
   var CACHE_TTL_MS = 5 * 60 * 1000;
 
   var SERIE_LABELS = { "1": "Série 1", "2": "Série 2" };
 
-  // Dans les données de la ligue, "Catégorie" et "Série" sont le même champ :
-  // Catégorie 1 = Série 1. La Spécialité est le niveau au-dessus — une seule
-  // aujourd'hui, mais le calendrier peut en accueillir d'autres, d'où la
-  // ventilation à deux niveaux.
   var SPEC_LABELS = { "2": "Trinquet / P.G Pleine Masculin" };
 
   var PHASE_LABELS = {
@@ -953,9 +859,6 @@
     "11": "1/2 finale", "12": "Finale"
   };
 
-  // ---------------------------------------------------------------
-  // Parsing des dates / heures du format LIDFPB (identique à creneaux.html)
-  // ---------------------------------------------------------------
   function parseDateRenc(raw) {
     if (!raw) return null;
     var s = String(raw).trim();
@@ -986,8 +889,6 @@
     return new Date(d.getFullYear(), d.getMonth(), d.getDate());
   }
 
-  // Date "effective" d'une rencontre : si reportée (date_rep renseignée et
-  // différente de date_renc), c'est cette nouvelle date qui compte.
   function effectiveDate(row) {
     var original = parseDateRenc(row.date_renc);
     var reported = parseDateRenc(row.date_rep);
@@ -997,11 +898,6 @@
     return original;
   }
 
-  // ---------------------------------------------------------------
-  // Cache des appels API
-  // ---------------------------------------------------------------
-  // Le cache est indexé par URL de requête, et donc partagé par les pages du
-  // site : arriver ici puis ouvrir le programme ne refait aucun appel.
   var API_CACHE_PREFIX = "lidfpb_api_v1:";
 
   function readApiCache(url) {
@@ -1010,13 +906,13 @@
       if (!raw) return null;
       var entry = JSON.parse(raw);
       return (entry && entry.json && entry.fetchedAt) ? entry : null;
-    } catch (e) { return null; }   // stockage indisponible ou entrée corrompue
+    } catch (e) { return null; }
   }
 
   function writeApiCache(url, json) {
     try {
       localStorage.setItem(API_CACHE_PREFIX + url, JSON.stringify({ fetchedAt: Date.now(), json: json }));
-    } catch (e) { /* quota dépassé ou stockage désactivé : pas bloquant */ }
+    } catch (e) { }
   }
 
   function viaReseau(maxAge) {
@@ -1057,12 +953,6 @@
     });
   }
 
-  // Tant qu'une série a encore une partie de poule sans score, les équipes de
-  // ses phases finales ne sont pas connues : celles que la ligue y inscrit
-  // d'avance sont remplacées par son club fictif « Equipe à désigner », comme
-  // une phase pas encore tirée. Plus de nom, de joueurs ni de contact, et la
-  // partie sort du programme des équipes inscrites à tort. "toutes" sert à
-  // savoir où en sont les poules quand "rencontres" est déjà filtré par lieu.
   var PHASES_A_DESIGNER = ["7", "8", "9", "10", "11", "12"];
   var CLUB_A_DESIGNER = "9998";
 
@@ -1110,34 +1000,15 @@
     return [data.lastSync, data.rencontres.length, data.clubs.length, data.tailleCompo].join("|");
   }
 
-  // ---------------------------------------------------------------
-  // Joueurs des équipes
-  // ---------------------------------------------------------------
-  // Les joueurs déclarés à la ligue se déplient sous chaque partie du bloc
-  // de la semaine, comme sur Parties, et sous chaque équipe suivie, comme au
-  // Classement. Deux tables de plus à charger, mises en cache comme les
-  // autres et partagées avec Parties et Mes équipes.
-
-  // Les en-têtes exportées par le site source contiennent littéralement
-  // l'entité HTML "&nbsp;" (non décodée), ex: "Licence&nbsp;1". Construite via
-  // fromCharCode pour éviter qu'un éditeur ne la décode en espace insécable.
   var NBSP_ENTITY = String.fromCharCode(38, 110, 98, 115, 112, 59);
   var LICENCE_COLUMNS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return "Licence" + NBSP_ENTITY + n; });
 
-  // Les numéros de licence ne sont pas formatés pareil selon la table
-  // ("058863" dans licencies, "58863" dans engagements) : on compare toujours
-  // la forme sans zéros de tête.
   function normalizeLicence(raw) {
     var s = String(raw || "").trim();
     if (!/^\d+$/.test(s)) return s;
     return String(Number.parseInt(s, 10));
   }
 
-  // La composition déclarée à la ligue de chaque équipe, comme sur Mes
-  // équipes : une fonction qui, pour un club (code des rencontres,
-  // "3750030"), une catégorie et un numéro d'équipe, rend la liste des noms,
-  // ou null. Seules les licences des engagements sont lues : ni le
-  // responsable ni son téléphone.
   function compositions(clubs, engagements, licencies) {
     var numeroClub = {};
     (clubs || []).forEach(function (c) {
@@ -1154,7 +1025,7 @@
     (engagements || []).forEach(function (e) {
       var cle = [String(e["Numéro club"] || "").trim(), String(e["Catégorie"] || "").trim(), String(e["Equipe"] || "").trim()].join("|");
       var licences = LICENCE_COLUMNS.map(function (col) { return normalizeLicence(e[col]); }).filter(Boolean);
-      if (licences.length) parEquipe[cle] = licences;   // une ligne vide n'efface pas une composition
+      if (licences.length) parEquipe[cle] = licences;
     });
     return function (club, categorie, equipe) {
       var numero = numeroClub[String(club || "").trim()];
@@ -1164,9 +1035,6 @@
     };
   }
 
-  // Les compositions sont un bonus d'affichage : un échec laisse la page
-  // s'afficher sans les noms, et le signale pour qu'un cache incomplet soit
-  // complété par le réseau.
   function chargerCompositions(source) {
     var manque = false;
     function table(nom) {
@@ -1177,9 +1045,6 @@
     });
   }
 
-  // ---------------------------------------------------------------
-  // Jointures
-  // ---------------------------------------------------------------
   function buildClubMap(clubsData) {
     var map = {};
     (clubsData || []).forEach(function (c) {
@@ -1202,11 +1067,6 @@
     return eq ? (name + " (éq. " + eq + ")") : name;
   }
 
-  // Abréviations d'usage, telles que les clubs se nomment entre eux (spec
-  // noms-clubs, qui fait référence). Même table sur le Classement, Parties et
-  // la page Équipes, à garder identique.
-  // Un club absent de cette table garde son nom entier : mieux vaut une ligne
-  // tronquée qu'une abréviation inventée. AAESB et PILOTARI sont déjà courts.
   var CLUBS_ABREGES = {
     "CHAVILLE PELOTE BASQUE": "Chaville",
     "CHATILLON PELOTE BASQUE": "Chatillon",
@@ -1231,20 +1091,10 @@
     return cr !== "" && cv !== "";
   }
 
-  // ---------------------------------------------------------------
-  // Classement des poules, pour l'affiche du week-end
-  // ---------------------------------------------------------------
-  // Copie du calcul de classement.html (constantes, clubFictif, teamKey,
-  // estPhaseDePoules, buildStandings, trierClassement), également recopié dans
-  // equipe.html : les trois copies doivent rester identiques, sans quoi un
-  // "1er contre 2e" annoncé ici ne serait plus vrai sur la page Classement.
   var PTS_VICTOIRE = 3, PTS_NUL = 2, PTS_DEFAITE = 1;
   var PHASE_POULES = "1";
   var QUALIFIES_PAR_POULE = 4;
 
-  // La ligue réserve une plage de codes aux clubs fictifs : "9998" porte
-  // l'adversaire encore inconnu d'une qualification. Ces équipes n'ont pas
-  // leur place dans un classement de poule.
   function clubFictif(code) {
     return /^9{3,}/.test(String(code || "").trim());
   }
@@ -1254,15 +1104,10 @@
             String(club || "").trim(), String(equipe || "").trim()].join("|");
   }
 
-  // Seule la phase de poules est classée : les phases finales se jouent à
-  // élimination directe, une moyenne de points par partie n'y veut rien dire.
   function estPhaseDePoules(row) {
     return String(row.Phase || "").trim() === PHASE_POULES;
   }
 
-  // Une équipe est comptée dans la poule où elle joue. Toutes les équipes
-  // engagées apparaissent, y compris celles qui n'ont encore rien joué : la
-  // table doit montrer l'effectif complet dès le début de saison.
   function buildStandings(rencontres, clubMap) {
     var index = {};
 
@@ -1317,16 +1162,12 @@
     return Object.keys(index).map(function (k) {
       var t = index[k];
       t.ga = t.marques - t.encaisses;
-      // Une équipe sans partie jouée n'a pas de moyenne : null, pas zéro, pour
-      // ne pas la classer devant une équipe qui a perdu.
       t.moyenne = t.jouees ? (t.points / t.jouees) : null;
       t.gaMoyen = t.jouees ? (t.ga / t.jouees) : null;
       return t;
     });
   }
 
-  // Tri demandé : moyenne de points, puis goal average moyen. Les équipes sans
-  // partie jouée ferment la marche, dans l'ordre alphabétique.
   function trierClassement(teams) {
     return teams.slice().sort(function (a, b) {
       if (a.jouees === 0 && b.jouees === 0) return a.label.localeCompare(b.label, "fr");
@@ -1338,14 +1179,6 @@
     });
   }
 
-  // ---------------------------------------------------------------
-  // Calculs du tableau de bord
-  // ---------------------------------------------------------------
-  // Les prochaines rencontres, tous lieux confondus. Une partie du jour reste
-  // "à venir" toute la journée, comme sur le programme.
-  // Une partie telle que l'accueil l'affiche, à venir ou jouée : jour, heure,
-  // série, équipes en nom court et complet, et les champs bruts qui servent
-  // aux critères de l'affiche et au repère des équipes suivies.
   function partieDe(row, clubMap, d, t) {
     var cat = String(row["Catégorie"] || "").trim();
     var phaseRaw = String(row.Phase || "").trim();
@@ -1381,18 +1214,7 @@
     }).filter(Boolean).sort(chronologique);
   }
 
-  // ---------------------------------------------------------------
-  // Parties en double : même lieu, même jour, même heure
-  // ---------------------------------------------------------------
-  // Un trinquet n'accueille qu'une partie à la fois, et la ligue programme à
-  // l'heure : deux parties à venir sur la même case (jour et heure, comme la
-  // grille des Créneaux) se gênent. Le lieu est un texte libre aux variantes
-  // multiples ("Trinquet Paris", "Trinquet de Paris") : on le compare sans
-  // casse, accents, ponctuation ni petits mots. Lieu vide : pas de doublon.
   function cleLieu(lieu) {
-    // Ville, puis nom de la salle entre parenthèses sans le code postal :
-    // "PARIS (Trinquet de Paris - 750", libellé tronqué vu dans les données,
-    // rejoint ainsi "PARIS (Trinquet Paris - 75016)".
     var s = String(lieu || "");
     var m = /^([^(]*)\(([^)]*)/.exec(s);
     if (m) s = m[1] + " " + m[2].split(" - ")[0];
@@ -1413,26 +1235,14 @@
       .map(function (k) { return cases[k]; });
   }
 
-  // ---------------------------------------------------------------
-  // Affiche du week-end
-  // ---------------------------------------------------------------
-  // Les parties d'ici dimanche, celles à enjeu portant la raison de leur
-  // sélection. Les critères sont rangés du plus fort au plus faible : une
-  // partie ne prend que l'étiquette du premier qu'elle remplit.
-  // 1/32e de finale à finale. Les barrages (phases 2 à 6) n'en sont pas.
   var PHASES_FINALES = ["7", "8", "9", "10", "11", "12"];
-  // Zone disputée autour du trait de qualification.
   var RANG_QUALIF_MIN = 3, RANG_QUALIF_MAX = 6;
-  // En deçà, le classement n'a pas encore de sens.
   var PARTIES_MIN_CLASSEMENT = 1;
-  // Rivalités reconnues, par nom de club tel que la ligue l'écrit, comme dans
-  // CLUBS_ABREGES. Un club renommé à la source cesse d'être reconnu.
   var DERBYS = [
     ["PARIS EUSKAL PILOTA", "PILOTARI"],
     ["PILOTARI", "CHATILLON PELOTE BASQUE"]
   ];
 
-  // Dimanche du week-end d'une date (vendredi, samedi ou dimanche), null en semaine.
   function dimancheDu(d) {
     var jour = d.getDay();
     if (jour !== 5 && jour !== 6 && jour !== 0) return null;
@@ -1441,21 +1251,12 @@
     return dim;
   }
 
-  // Début de la fenêtre : le vendredi du week-end en cours, pour que les
-  // parties déjà jouées depuis vendredi y restent avec leur score ;
-  // aujourd'hui en semaine.
   function debutFenetre(today) {
     var debut = new Date(today);
     if (dimancheDu(today)) debut.setDate(debut.getDate() - (today.getDay() + 2) % 7);
     return debut;
   }
 
-  // Les parties à venir jusqu'au dimanche du premier week-end qui en compte,
-  // parties de semaine comprises : un joueur du mardi doit voir sa partie.
-  // Sans plus aucun week-end joué, toutes les parties restantes. aVenir est
-  // déjà trié par date, reports compris, et privé des parties jouées : les
-  // parties jouées ne fixent pas le dimanche, pour ne jamais cacher une
-  // partie à venir.
   function partiesDIciDimanche(aVenir) {
     var dimanche = null;
     for (var i = 0; i < aVenir.length && !dimanche; i++) dimanche = dimancheDu(aVenir[i].date);
@@ -1465,8 +1266,6 @@
     };
   }
 
-  // Rang de chaque équipe dans sa poule. Une équipe qui n'a rien joué n'a pas
-  // de rang, comme sur la page Classement.
   function rangsParPoule(standings) {
     var poules = {};
     standings.forEach(function (t) {
@@ -1486,9 +1285,6 @@
     return rangs;
   }
 
-  // Rangs des deux équipes d'une partie de poule, ou null si le classement ne
-  // permet pas encore d'en juger.
-  // Une partie jouée n'en a pas : le classement compte déjà son résultat.
   function rangsDeLaPartie(m, ctx) {
     if (m.phase !== PHASE_POULES || m.jouee) return null;
     var a = ctx.rangs[teamKey(m.spec, m.cat, m.poule, m.clubRec, m.equipRec)];
@@ -1498,8 +1294,6 @@
     return { haut: Math.min(a.rang, b.rang), bas: Math.max(a.rang, b.rang), taille: a.taille };
   }
 
-  // "PARIS (Trinquet Paris - 75016)" devient "Trinquet Paris" : c'est le nom
-  // de la salle qui parle aux joueurs, pas la ville ni le code postal.
   function lieuCourt(lieu) {
     var m = /\(([^)]+)\)/.exec(lieu || "");
     return m ? m[1].split(" - ")[0].trim() : (lieu || "");
@@ -1534,10 +1328,6 @@
     }
   ];
 
-  // Toutes les parties d'ici dimanche, dans l'ordre chronologique, chacune
-  // avec l'étiquette de son critère le plus fort, ou null si elle n'est pas à
-  // voir. Les parties jouées depuis le début de la fenêtre (prises dans les
-  // derniers résultats, marquées « jouee ») y prennent leur place, avec leur score.
   function affiches(aVenir, resultats, standings, clubMap, today) {
     var ctx = { rangs: rangsParPoule(standings), clubMap: clubMap };
     var debut = debutFenetre(today);
@@ -1554,32 +1344,17 @@
     };
   }
 
-  // ---------------------------------------------------------------
-  // Derniers résultats
-  // ---------------------------------------------------------------
-  // Le lundi, la première question d'un joueur porte sur le week-end écoulé.
-  // Les résultats partent du dernier vendredi passé, aujourd'hui exclu : du
-  // lundi au jeudi, celui du week-end écoulé ; le vendredi, celui d'il y a une
-  // semaine ; le samedi et le dimanche, la veille ou l'avant-veille.
   function vendrediEcoule(today) {
     var ven = new Date(today);
     ven.setDate(ven.getDate() - ((today.getDay() + 2) % 7 || 7));
     return ven;
   }
 
-  // Du lundi au jeudi, le bloc s'ouvre sur les résultats ; du vendredi au
-  // dimanche, sur les parties à venir.
   function vueParDefaut(today) {
     var jour = today.getDay();
     return jour >= 1 && jour <= 4 ? "resultats" : "ici";
   }
 
-  // Les parties jouées depuis ce vendredi, aujourd'hui compris, et celles des
-  // jours passés restées sans score : une partie du jour sans score est
-  // encore à venir, elle reste dans « D'ici dimanche ». Ordre chronologique.
-  // Une partie dont un adversaire est encore « à désigner » n'a pas de
-  // résultat à montrer : elle est écartée. Un score publié qui n'est pas un
-  // nombre (forfait…) s'affiche tel que la ligue l'écrit, sans perdant.
   function derniersResultats(rencontres, clubMap, today) {
     var depuis = vendrediEcoule(today);
     return rencontres.map(function (row) {
@@ -1600,13 +1375,6 @@
     }).filter(Boolean).sort(chronologique);
   }
 
-  // ---------------------------------------------------------------
-  // Mes équipes
-  // ---------------------------------------------------------------
-  // Les équipes que le visiteur suit, mémorisées dans son navigateur et nulle
-  // part ailleurs : pas de compte, rien n'est envoyé. Une équipe se reconnaît
-  // à spécialité + catégorie + club + numéro, sans la poule, qui n'est
-  // renseignée qu'en phase de poules.
   var MES_EQUIPES_KEY = "lidfpb_mes_equipes_v1";
 
   function cleEquipe(spec, cat, club, numero) {
@@ -1618,7 +1386,7 @@
     try {
       var liste = JSON.parse(localStorage.getItem(MES_EQUIPES_KEY));
       return Array.isArray(liste) ? liste.filter(function (k) { return typeof k === "string"; }) : [];
-    } catch (e) { return []; /* stockage indisponible ou corrompu : aucune équipe suivie */ }
+    } catch (e) { return []; }
   }
 
   function joueDans(m, cle) {
@@ -1630,9 +1398,6 @@
     return (r === 1 ? "1er" : r + "e");
   }
 
-  // Pour chaque équipe suivie encore présente dans les données : sa prochaine
-  // partie (même au-delà de dimanche) et son rang de poule, comme sur la page
-  // Classement. Une équipe disparue des données est ignorée sans bruit.
   function suiviMesEquipes(cles, aVenir, standings, clubMap) {
     var rangs = rangsParPoule(standings);
     return cles.map(function (cle) {
@@ -1657,11 +1422,6 @@
     }).filter(Boolean);
   }
 
-  // Avancement de la saison, ventilé sur deux niveaux : la spécialité, puis
-  // la catégorie (que la ligue nomme aussi "série"). Chaque série sépare la
-  // phase de poules des phases finales, et garde les jours de ses 1/4, 1/2
-  // et finale pour l'encart de rappel. Les barrages (phases 2 à 6) n'entrent
-  // que dans le total de la série.
   var DATES_FINALES = [["10", "1/4"], ["11", "1/2"], ["12", "finale"]];
 
   function parSpecialite(rencontres) {
@@ -1698,9 +1458,6 @@
       });
   }
 
-  // ---------------------------------------------------------------
-  // Rendu
-  // ---------------------------------------------------------------
   var DAY_ABBR = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
   var MONTH_ABBR = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 
@@ -1712,8 +1469,6 @@
     return DAY_ABBR[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1);
   }
 
-  // Encart des dates de 1/4, 1/2 et finale d'une série, sans les créneaux.
-  // Il reste affiché jusqu'au jour de la dernière de ces dates inclus.
   function buildFinalesInfo(c, today) {
     var derniere = null;
     var parties = DATES_FINALES.map(function (phase) {
@@ -1781,14 +1536,10 @@
     return tile;
   }
 
-  // Le chevron des lignes qui se déplient, celui de Parties et du Classement.
   var SVG_CHEVRON = '<svg viewBox="0 0 256 256" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>';
   var SVG_JOUEURS = '<svg viewBox="0 0 256 256" fill="currentColor" width="15" height="15" aria-hidden="true"><path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"/></svg>';
   var PODIUM = { 1: " or", 2: " argent", 3: " bronze" };
 
-  // Une ligne qui déplie le bloc qui la suit : un bouton, son chevron, et
-  // l'état ouvert dit aux lecteurs d'écran. Le bloc déplié est un frère du
-  // bouton : un toucher sur ses liens ne replie pas la ligne.
   var nbDeplis = 0;
   function depliante(item, bouton, plus) {
     var id = "depli-" + (++nbDeplis);
@@ -1808,16 +1559,11 @@
     item.appendChild(plus);
   }
 
-  // La page d'une équipe ; un club fictif (« Equipe à désigner ») n'en a pas.
   function lienEquipe(spec, cat, club, numero) {
     if (clubFictif(club)) return null;
     return "equipe.html?equipe=" + encodeURIComponent(cleEquipe(spec, cat, club, numero));
   }
 
-  // Le choix des équipes suivies se fait sur la page Équipes, à côté de
-  // l'équipe affichée : ici, une ligne par équipe, à la façon du Classement
-  // et de Parties. Au toucher, le rang en clair, la prochaine partie avec
-  // son adversaire, les joueurs et le lien vers la page de l'équipe.
   function buildMesEquipes(mes, aVenir, standings, clubMap, joueurs) {
     var suivis = suiviMesEquipes(mes, aVenir, standings, clubMap);
     if (!suivis.length) {
@@ -1844,16 +1590,11 @@
       row.appendChild(el("span", { class: "mes-nom", text: s.court }));
       row.appendChild(el("span", { class: "mes-quand", text: s.prochaine ? quand : "plus de partie" }));
 
-      // Au toucher : rang, série et adversaire en clair, puis les joueurs
-      // déclarés à la ligue, comme au Classement, et la page de l'équipe.
       var plus = el("div", { class: "mes-plus" });
       var info = el("div", { class: "mes-info" });
       info.appendChild(el("strong", { text: s.rang || "pas encore classée" }));
       info.appendChild(document.createTextNode(" · " + s.serieLabel + " · " + (s.prochaine ? "prochaine partie " + prochaine : prochaine)));
       plus.appendChild(info);
-      // Compositions non chargées (joueurs à null) : pas de ligne, plutôt que
-      // d'annoncer « non déclarée » une équipe qui a peut-être déclaré ses
-      // joueurs. « Non déclarée » reste pour une équipe absente des engagements.
       if (joueurs) {
         var noms = joueurs(s.clubCode, s.cat, s.numero);
         var ligne = el("div", { class: "rank-joueurs" + (noms ? "" : " inconnus") });
@@ -1869,9 +1610,6 @@
     return bloc;
   }
 
-  // Ce que les lignes des parties tirent de tout le calendrier, comme sur
-  // Parties : la teinte de chaque poule dans sa série (dans l'ordre des
-  // poules) et le lieu où se joue le plus de parties.
   function contexteLignes(rencontres) {
     var ctx = { teintes: {}, lieuHabituel: null };
     var poules = {}, lieux = {};
@@ -1892,23 +1630,16 @@
     return ctx;
   }
 
-  // Le libellé court d'une phase hors poule, pour la pastille : « 1/4 de
-  // finale » → « 1/4 », « Barrage maintien » → « Barrage ».
   function phaseCourte(m) {
     var l = PHASE_LABELS[m.phase] || m.meta || "";
     if (/^Barrage/.test(l)) return "Barrage";
     return l.replace(/ de finale$/, "").replace(/ finale$/, "");
   }
 
-  // Une équipe de la ligne : le numéro collé au nom, le perdant en retrait,
-  // l'équipe suivie à l'accent.
   function nomSurLigne(texte, perdant, suivie) {
     return el("span", { class: (perdant ? "perdant" : "") + (suivie ? " moi" : ""), text: texte.replace(/ (\d+)$/, " $1") });
   }
 
-  // Le détail d'une partie, au toucher : pour chaque équipe son nom complet,
-  // qui mène à sa page, et ses joueurs ; puis la série, la poule ou la phase,
-  // et le lieu en entier.
   function detailPartie(m, joueurs) {
     var detail = el("div", { class: "match-detail" });
     [[m.recLong, m.clubRec, m.equipRec], [m.visLong, m.clubVis, m.equipVis]].forEach(function (cote) {
@@ -1925,10 +1656,6 @@
     return detail;
   }
 
-  // Une partie, une ligne, comme sur Parties : heure, pastille de poule (ou
-  // de phase), équipes, score, chevron, sur la couleur de sa série. Sous les
-  // équipes, seulement l'étiquette d'une partie à voir, un lieu inhabituel
-  // ou un score attendu. Joueurs et lieu complet au toucher.
   function lignePartie(m, etiquette, mes, joueurs, ctx) {
     var mienne = mes.some(function (cle) { return joueDans(m, cle); });
     var item = el("div", { class: "match-item serie-" + m.cat + (m.jouee ? " resultat" : "") + (mienne ? " mine" : "") });
@@ -1959,7 +1686,6 @@
     row.appendChild(main);
     if (m.publie) row.appendChild(el("span", { class: "match-row-score", text: m.scoreTexte }));
 
-    // Pour qui écoute la page : ce que la couleur et la pastille disent.
     row.setAttribute("aria-label", [
       m.sansHeure ? "" : formatHour(m.hour, m.minute),
       m.publie ? m.rec + " " + m.scoreTexte + " " + m.vis : m.teams,
@@ -1971,8 +1697,6 @@
     return item;
   }
 
-  // Les parties sous leur jour, comme sur Parties ; le jour d'aujourd'hui à
-  // l'accent.
   var JOURS_LONGS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
   function listeParJour(corps, parties, today, ligne) {
     var dernier = null;
@@ -1989,7 +1713,6 @@
     });
   }
 
-  // Les résultats depuis vendredi, sous leur jour.
   function buildListeResultats(resultats, mes, joueurs, ctx, today) {
     var corps = el("div", { class: "tile-body parties resultats" });
     listeParJour(corps, resultats, today, function (m) {
@@ -1998,39 +1721,24 @@
     return corps;
   }
 
-  // Toutes les parties jusqu'au prochain dimanche joué, à voir ou non, dans
-  // l'ordre chronologique : c'est l'étiquette qui fait ressortir une partie
-  // à voir. Une partie déjà jouée montre son score, comme dans les résultats.
   function buildListeIci(ici, mes, joueurs, ctx, today) {
     var corps = el("div", { class: "tile-body parties ici" });
     listeParJour(corps, ici.parties, today, function (a) {
       return { date: a.partie.date, item: lignePartie(a.partie, a.etiquette, mes, joueurs, ctx) };
     });
-    // Les scores du week-end n'empêchent pas de dire que le calendrier est fini.
     if (ici.aVenir === 0) {
       corps.appendChild(el("p", { class: "tile-note fin-calendrier", text: "Plus aucune rencontre à venir dans le calendrier publié par la ligue." }));
     }
     return corps;
   }
 
-  // Libellé de « D'ici dimanche ». En onglet, le jour abrégé, pour que les
-  // deux onglets tiennent sur une ligne à 390 px ; le titre entier reste
-  // celui du bloc sans onglets, du texte et de l'image partagés.
   function libelleIci(dimanche, abrege) {
     if (!dimanche) return "Prochaines parties";
     return (abrege ? "D'ici dim. " : "D'ici dimanche ") + dimanche.getDate() + " " + MONTH_ABBR[dimanche.getMonth()];
   }
 
-  // L'onglet touché par le visiteur, gardé le temps de la visite : l'arrivée
-  // des données fraîches, qui redessine l'accueil, ne doit pas le défaire.
-  // Rien n'est gardé sur l'appareil.
   var vueChoisie = null;
 
-  // Un seul bloc pour la semaine, à deux vues : les résultats depuis vendredi
-  // et les parties d'ici dimanche. Le bloc n'est plus un lien entier, ses
-  // onglets étant des boutons : le lien vers la page qui prolonge la vue
-  // (Classement ou programme) passe dans le pied, avec le partage. Sans
-  // résultat à montrer, pas d'onglets, seulement le titre des parties.
   function buildSemaine(resultats, ici, titre, mes, today, joueurs, ctx) {
     var vues = {
       resultats: resultats.length ? {
@@ -2052,8 +1760,6 @@
     if (ordre.length === 1) {
       head.appendChild(el("div", { class: "tile-title", text: titre }));
     } else {
-      // Un seul arrêt au clavier pour les onglets, l'ouvert ; les flèches,
-      // Début et Fin passent de l'un à l'autre.
       var onglets = el("div", { class: "vues", role: "tablist", "aria-label": "Parties de la semaine" });
       ordre.forEach(function (k) {
         var b = el("button", { type: "button", class: "vue-btn", role: "tab", id: "onglet-" + k, "aria-controls": "vue-" + k, text: vues[k].label });
@@ -2088,7 +1794,6 @@
     var partage = buildPartage(function () { return vues[vueOuverte].partage; });
     pied.appendChild(partage);
 
-    // Seule l'image de la vue ouverte est dessinée, l'autre quand on y passe.
     function montrer(vue) {
       vueOuverte = vue;
       ordre.forEach(function (k) {
@@ -2117,9 +1822,6 @@
     return frag;
   }
 
-  // ---------------------------------------------------------------
-  // Partage de la vue ouverte : texte et image
-  // ---------------------------------------------------------------
   var TITRE_RESULTATS = "Résultats du week-end";
 
   function jourEnTete(d) {
@@ -2127,7 +1829,6 @@
     return j.charAt(0).toUpperCase() + j.slice(1);
   }
 
-  // Les parties regroupées sous leur jour, dans l'ordre de la liste.
   function parJour(parties, dateDe) {
     var groupes = [];
     parties.forEach(function (p) {
@@ -2138,9 +1839,6 @@
     return groupes;
   }
 
-  // Un texte prêt à poster : il se lit dans la conversation WhatsApp sans
-  // rien ouvrir, avec les noms complets, et le lien vers la page qui donne
-  // le détail. Jours en gras au sens de WhatsApp (*…*).
   function texteParJour(titre, groupes, ligne, libelleLien, page) {
     var lignes = ["*Pala gomme pleine · " + titre + "*"];
     groupes.forEach(function (g) {
@@ -2151,10 +1849,6 @@
     return lignes.join("\n");
   }
 
-  // De quoi partager une vue : son texte, et le dessin de son image. Une
-  // ligne d'image : l'heure s'il y en a une, les équipes en morceaux (un
-  // perdant en retrait, un score en gras), la série, puis l'étiquette et le
-  // lieu sur une seconde ligne quand il y en a.
   function partageIci(titre, parties) {
     var groupes = parJour(parties, function (a) { return a.partie.date; });
     return {
@@ -2182,8 +1876,6 @@
     };
   }
 
-  // Les équipes d'une partie jouée en morceaux d'image : perdant en retrait,
-  // score en gras, « vs » tant qu'il n'est pas publié.
   function morceauxScore(m) {
     return [
       { texte: m.rec, retrait: m.perdRec },
@@ -2214,9 +1906,6 @@
     };
   }
 
-  // L'image : un PNG de 1080 px de large, dessiné dans le navigateur, sans
-  // dépendance ni requête. Elle reprend les couleurs de la page, claires ou
-  // sombres selon le téléphone, et la police Manrope du site.
   var IMG_LARGEUR = 1080, IMG_MARGE = 56, IMG_COL_HEURE = 124;
   var IMG_ENTETE = 196, IMG_JOUR = 74, IMG_LIGNE = 82, IMG_SOUS = 46, IMG_PIED = 40;
 
@@ -2242,7 +1931,6 @@
     return texte + "…";
   }
 
-  // Une pastille, comme les badges de la page ; rend sa largeur.
   function pastille(ctx, x, yMilieu, texte, taille, fond, encre, bord, aDroite) {
     ctx.font = police(taille, 700);
     var w = ctx.measureText(texte).width + taille * 1.2, h = taille * 1.65;
@@ -2295,7 +1983,6 @@
         }
         var cat = l.cat === "2" ? "serie2" : "serie1";
         var wSerie = pastille(ctx, W - M, milieu, l.serie, 26, c[cat + "-bg"], c[cat + "-text"], c[cat + "-border"], true);
-        // Les équipes rétrécissent jusqu'à 26 px pour tenir, puis se tronquent.
         var max = W - M - wSerie - 24 - x, taille = 36, ESPACE = 14;
         function largeur(t) {
           return l.morceaux.reduce(function (w, m, i) {
@@ -2330,9 +2017,6 @@
     return toile;
   }
 
-  // L'image est prête avant le toucher : la feuille de partage du téléphone
-  // doit s'ouvrir dans le geste même, sans attendre un dessin. Une image pas
-  // encore prête laisse partir le texte seul.
   function preparerImage(partage) {
     if (partage.prepare) return;
     partage.prepare = true;
@@ -2352,7 +2036,7 @@
       document.body.appendChild(zone);
       zone.select();
       var ok = false;
-      try { ok = document.execCommand("copy"); } catch (e) { /* refusé */ }
+      try { ok = document.execCommand("copy"); } catch (e) { }
       zone.remove();
       if (ok) resolve(); else reject(new Error("copie impossible"));
     });
@@ -2367,10 +2051,6 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
   }
 
-  // Sur téléphone, la feuille de partage du système (WhatsApp, SMS…) reçoit
-  // l'image et le texte ; sans partage de fichier, le texte seul. Sans
-  // feuille de partage, ordinateur surtout, le texte est copié et l'image
-  // téléchargée, pour WhatsApp Web. Rien n'est envoyé par le site lui-même.
   function buildPartage(partageOuvert) {
     var zone = el("div", { class: "partage-zone" });
     var info = el("span", { class: "partage-ok", "aria-live": "polite" });
@@ -2386,7 +2066,7 @@
         var donnees = { text: p.texte };
         if (fichiers && navigator.canShare && navigator.canShare({ files: fichiers })) donnees.files = fichiers;
         navigator.share(donnees).catch(function (e) {
-          if (e && e.name === "AbortError") return;   // partage annulé
+          if (e && e.name === "AbortError") return;
           copier(p.texte).then(function () { info.textContent = "Texte copié"; });
         });
         return;
@@ -2411,8 +2091,6 @@
     var standings = buildStandings(data.rencontres, clubMap);
     var mes = lireMesEquipes();
 
-    // Une colonne par bloc : empilées sur téléphone, côte à côte sur grand
-    // écran (spec apparence). Le pied de partage reste ainsi sous sa tuile.
     var colMes = el("div", { class: "colonne" });
     var colIci = el("div", { class: "colonne" });
     var colSaison = el("div", { class: "colonne" });
@@ -2420,16 +2098,13 @@
     box.appendChild(colIci);
     box.appendChild(colSaison);
 
-    // --- Mes équipes ---
     colMes.appendChild(buildMesEquipes(mes, aVenir, standings, clubMap, data.joueurs));
 
-    // --- La semaine : résultats et parties d'ici dimanche ---
     var resultats = derniersResultats(data.rencontres, clubMap, today);
     var ici = affiches(aVenir, resultats, standings, clubMap, today);
     var titre = libelleIci(ici.dimanche, false);
     colIci.appendChild(buildSemaine(resultats, ici, titre, mes, today, data.joueurs, contexteLignes(data.rencontres)));
 
-    // --- Avancement de la saison ---
     var total = data.rencontres.length;
     var t3 = buildTile("classement.html", "Championnats", "Classement →");
     var l3 = el("div", { class: "headline" });
@@ -2471,8 +2146,6 @@
     return partiesEnDouble(aVenir);
   }
 
-  // Bandeau d'alerte au-dessus des blocs : chaque case en double, avec ses
-  // parties, pour que le joueur qui la voit puisse la signaler.
   function renderDoublons(container, doublons) {
     if (!doublons.length) return;
     var b = el("div", { class: "banner warn doublons" });
@@ -2498,9 +2171,6 @@
     container.appendChild(b);
   }
 
-  // ---------------------------------------------------------------
-  // Orchestration
-  // ---------------------------------------------------------------
   function formatTime(ts) {
     var d = new Date(ts);
     return d.toLocaleDateString("fr-FR") + " à " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -2528,16 +2198,11 @@
       renderDoublons(bannerSlot, renderTiles(data, startOfDay(new Date())));
     }
 
-    // 1) Ce que le cache sait déjà est affiché tout de suite, sans attendre le
-    //    réseau : l'API met environ deux secondes à répondre, et la source ne
-    //    se synchronise qu'une fois par nuit.
     var holder = {};
     var rendu = false;
     var signatureRendue = null;
     var sansJoueurs = false;
     var compoCache = null;
-    // Seul le dernier chargement lancé affiche : deux Rafraîchir rapprochés
-    // ne doivent pas laisser une réponse en retard défaire la plus récente.
     var tour = ++dernierTour;
 
     fetchLiveData(viaCache(holder)).then(function (data) {
@@ -2548,10 +2213,7 @@
       sansJoueurs = data.joueursIncomplets;
       if (!sansJoueurs) compoCache = { joueurs: data.joueurs, taille: data.tailleCompo };
     }).catch(function () {
-      // Cache incomplet : il n'y a rien à afficher avant la réponse réseau.
     }).then(function () {
-      // 2) Rafraîchissement, sauf si le cache vient tout juste d'être écrit et
-      //    qu'il a les compositions.
       if (tour !== dernierTour) return;
       if (rendu && !forceRefresh && !sansJoueurs && (Date.now() - holder.fetchedAt) < CACHE_TTL_MS) return;
 
@@ -2560,7 +2222,6 @@
       return fetchLiveData(viaReseau(forceRefresh ? 0 : CACHE_TTL_MS)).then(function (data) {
         if (skeletonTimer) clearTimeout(skeletonTimer);
         if (tour !== dernierTour) return;
-        // Compositions en échec sur le réseau : celles du cache restent.
         if (data.joueursIncomplets && compoCache) {
           data.joueurs = compoCache.joueurs;
           data.tailleCompo = compoCache.taille;
@@ -2586,15 +2247,9 @@
     });
   }
 
-  // ---------------------------------------------------------------
-  // Avis sur la saison (spec accueil) : le lien du questionnaire et la date
-  // de fin de la campagne. Sans lien, ou la date passée, rien ne s'affiche.
-  // ---------------------------------------------------------------
   var AVIS = { url: "https://forms.gle/8z2xRRQsG6ahpDm58", jusquAu: "2026-12-31" };
   var AVIS_KEY = "lidfpb_avis_vu_v1";
 
-  // L'appel ne passe pas par les données de la ligue : il s'affiche même si
-  // elles ne répondent pas. Fermé ou suivi, il ne revient plus sur cet appareil.
   function renderAvis(today) {
     var slot = document.getElementById("avis-slot");
     if (!slot || !/^https:\/\//.test(AVIS.url)) return;
@@ -2603,8 +2258,6 @@
     try { if (localStorage.getItem(AVIS_KEY) === "1") return; } catch (e) {}
     function vu() {
       try { localStorage.setItem(AVIS_KEY, "1"); } catch (e) {}
-      // Le bouton touché disparaît : le focus passe aux blocs qui suivent,
-      // pour qu'un lecteur d'écran ne reparte pas du haut de la page.
       var avaitFocus = slot.contains(document.activeElement);
       slot.innerHTML = "";
       if (avaitFocus) {
@@ -2620,10 +2273,6 @@
       el("span", { text: "2 min, anonyme : le championnat et ce site." })
     ]));
     var lien = el("a", { class: "avis-go", href: AVIS.url, target: "_blank", rel: "noopener", text: "Répondre" });
-    // Le questionnaire s'ouvre dans un nouvel onglet ; la carte disparaît
-    // juste après, pour ne pas le redemander.
-    // Clic du milieu compris. Pas l'appui long (menu contextuel) : refermé
-    // sans rien choisir, il ferait perdre la carte, et donc une réponse.
     ["click", "auxclick"].forEach(function (evt) {
       lien.addEventListener(evt, function () { setTimeout(vu, 0); });
     });

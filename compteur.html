@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Compteur de points — LIDFPB</title>
-<!-- Aperçu de partage : la même carte que Découvrir, quel que soit le lien
-     envoyé (spec decouvrir). Sans og:url, le lien ouvre bien cette page. -->
 <meta name="description" content="Votre prochaine partie, votre rang de poule et les créneaux libres du Trinquet Paris, repris chaque heure du site de la ligue. Gratuit, sans compte, sur votre téléphone.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -21,11 +19,6 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1f1f1f">
 <script>
-  // Thème clair ou sombre (spec apparence) : le téléphone décide, sauf choix
-  // fait avec le bouton soleil/lune de l'en-tête, gardé sur l'appareil.
-  // Revenir au thème du téléphone efface le choix : le site le suit de
-  // nouveau. Posé avant l'affichage pour ne jamais montrer l'autre thème un
-  // instant. Même script dans chaque page.
   (function () {
     var CLE = "lidfpb_theme_v1";
     var LUNE = '<svg viewBox="0 0 256 256" fill="currentColor" width="19" height="19" aria-hidden="true"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></svg>';
@@ -37,7 +30,6 @@
     function themeDe(meta) { return /dark/.test(meta.media) ? "sombre" : "clair"; }
     for (var i = 0; i < metas.length; i++) barre[themeDe(metas[i])] = metas[i].getAttribute("content");
     var choisi = null;
-    // Sans stockage, le choix fait sur cette page reste en mémoire.
     function lire() {
       try { var v = localStorage.getItem(CLE); return v === "clair" || v === "sombre" ? v : null; }
       catch (e) { return choisi; }
@@ -47,9 +39,7 @@
     function appliquer() {
       if (choisi) racine.setAttribute("data-theme", choisi === "sombre" ? "dark" : "light");
       else racine.removeAttribute("data-theme");
-      // Barre du navigateur : la couleur du thème affiché, quel que soit le téléphone.
       for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", barre[choisi || themeDe(metas[i])]);
-      // Le compteur recalcule ses couleurs d'équipe sur le thème affiché.
       document.dispatchEvent(new Event("lidfpb-theme"));
       var bouton = document.getElementById("themeBtn");
       if (!bouton) return;
@@ -67,14 +57,13 @@
         choisi = voulu === systeme() ? null : voulu;
         try {
           if (choisi) localStorage.setItem(CLE, choisi); else localStorage.removeItem(CLE);
-        } catch (e) { /* pas gardé : vaut pour cette page */ }
+        } catch (e) { }
         appliquer();
       });
       appliquer();
     });
     if (mq && mq.addEventListener) mq.addEventListener("change", appliquer);
     else if (mq && mq.addListener) mq.addListener(appliquer);
-    // Choix changé ailleurs : page revenue par le bouton Retour, ou autre onglet.
     function relire() { choisi = lire(); appliquer(); }
     window.addEventListener("pageshow", function (e) { if (e.persisted) relire(); });
     window.addEventListener("storage", function (e) { if (e.key === CLE || e.key === null) relire(); });
@@ -87,8 +76,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* Manrope hébergée avec le site, comme Découvrir : aucune requête vers un
-     tiers. Licence OFL dans fonts/OFL.txt. */
   @font-face {
     font-family: "Manrope";
     font-style: normal;
@@ -97,8 +84,6 @@
     src: url("fonts/manrope.woff2") format("woff2");
   }
 
-  /* Le plein écran laissé en clair par son bouton garde ces couleurs, même
-     sur un téléphone en sombre. */
   :root,
   .fs:not(.sombre) {
     color-scheme: light;
@@ -124,8 +109,6 @@
     --vert: #009B48;
     --sur-accent: #fff;
   }
-  /* Thème sombre : suit le téléphone, sauf thème clair choisi sur le site (spec apparence). Mêmes
-     valeurs dans chaque page qui porte ces variables. */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       color-scheme: dark;
@@ -151,7 +134,6 @@
       --sur-accent: #181818;
     }
   }
-  /* Thème sombre choisi sur le site : mêmes valeurs que le bloc ci-dessus. */
   :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #181818;
@@ -178,9 +160,6 @@
 
   * { box-sizing: border-box; }
 
-  /* États communs : focus visible au clavier, appui marqué, survol sur
-     ordinateur. Courbe de Découvrir : 300 ms pour les couleurs, 500 ms pour
-     le mouvement. */
   a, button, summary, select, input, textarea, label {
     transition: color 300ms var(--ease), background-color 300ms var(--ease),
       border-color 300ms var(--ease), opacity 300ms var(--ease), transform 500ms var(--ease);
@@ -192,15 +171,10 @@
   }
   @media (prefers-reduced-motion: reduce) {
     button:not(:disabled):active { transform: none; }
-    /* Plus de mouvement : les couleurs changent encore, rien ne bouge. */
     a, button, summary, select, input, textarea, label { transition-property: color, background-color, border-color, opacity; }
     svg { transition: none !important; }
   }
 
-  /* Cibles tactiles d'au moins 44 x 44 px : la zone sensible déborde du
-     bouton sans changer son dessin, comme les pastilles du compteur. Pas
-     dans les groupes serrés (puces, icônes de contact) : la zone y mordrait
-     sur le voisin. */
   .ligue-btn, .icon-btn, .partager { position: relative; }
   :is(.ligue-btn, .icon-btn, .partager)::after {
     content: "";
@@ -211,7 +185,6 @@
     right: min(0px, (100% - 44px) / 2);
   }
 
-  /* Lien d'évitement : premier arrêt au clavier, visible au focus seulement. */
   .aller-contenu {
     position: absolute;
     left: 16px;
@@ -225,9 +198,6 @@
     text-decoration: none;
   }
   .aller-contenu:focus { top: calc(16px + env(safe-area-inset-top, 0px)); }
-  /* Le contenu suit directement l'en-tête : y aller ne fait pas défiler la
-     page, ce qui le glisserait sous l'en-tête collant. Le focus, lui, passe
-     bien au contenu. */
   #contenu { scroll-margin-top: 100vh; }
 
   body {
@@ -244,7 +214,6 @@
   header {
     background: var(--card-bg);
     border-bottom: 1px solid var(--border);
-    /* 54px en haut : la place des boutons flottants. */
     padding: 54px 16px 12px;
   }
   header h1 a.home-link { color: inherit; text-decoration: none; }
@@ -253,8 +222,6 @@
     margin: 0;
     font-size: 16px;
     font-weight: 700;
-    /* Dégradé de gauche à droite découpé dans le texte, comme le titre de
-       Découvrir. */
     background: linear-gradient(90deg, var(--titre-de), var(--titre-a));
     -webkit-background-clip: text;
     background-clip: text;
@@ -268,9 +235,6 @@
   }
 
 
-  /* --- Boutons flottants du haut : ligue à gauche, outils à droite.
-     Même recette de verre dépoli que la barre d'onglets du bas, pour que
-     les deux extrémités de l'écran se répondent. --- */
   .header-bar {
     position: fixed;
     top: calc(10px + env(safe-area-inset-top, 0px));
@@ -335,7 +299,6 @@
   .icon-btn.calc { color: var(--vert); }
   .icon-btn.calc.on { background: #009B48; border-color: #009B48; color: #fff; }
 
-  /* --- Barre d'onglets flottante, verre dépoli facon iOS --- */
   .tab-bar {
     position: fixed;
     left: 12px;
@@ -355,8 +318,6 @@
     z-index: 60;
   }
   .tab-bar a {
-    /* Largeur du libellé, puis le reste partagé : « Classement » tient sur
-       une ligne dès 360 px. */
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
@@ -376,8 +337,6 @@
   }
   .tab-bar a.active { color: var(--accent); background: var(--accent-bg); }
   .tab-bar a:active { opacity: 0.7; }
-  /* Sous 360 px, la barre rogne ses marges pour que les libellés à 12 px
-     tiennent ; rayon des onglets : 24 - 4 = 20 px. */
   @media (max-width: 359px) {
     .tab-bar { left: 6px; right: 6px; padding: 4px; gap: 0; }
     .tab-bar a { padding-left: 0; padding-right: 0; border-radius: 20px; }
@@ -403,9 +362,6 @@
   }
   .card-note { font-size: 12px; color: var(--muted); line-height: 1.4; margin: 8px 0 0; }
 
-  /* --- Réglages : ouverts avant le premier point, repliés ensuite pour
-     laisser l'écran aux boutons de score. Dépliés dans la page, jamais en
-     fenêtre (spec navigation). --- */
   .setup-box { padding: 0; }
   .setup-box > summary {
     display: flex;
@@ -430,22 +386,18 @@
   .setup-box > summary svg { flex: none; color: var(--muted); transition: transform 500ms var(--ease); }
   .setup-box[open] > summary svg { transform: rotate(180deg); }
   .setup-corps { padding: 0 14px 14px; }
-  /* Loin des boutons de score et d'« Annuler » : effacer une partie ne doit
-     jamais partir d'un toucher de trop. */
   .setup-corps .action-btn.danger { display: block; width: 100%; margin-top: 14px; }
   .action-btn.danger[hidden] { display: none; }
   .cible-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 12px; font-size: 14px; font-weight: 600; }
   .cible-row > span { margin-right: 4px; }
   .chip[disabled] { opacity: 0.4; cursor: default; }
 
-  /* --- Réglages d'équipe --- */
   .team-setup { display: flex; align-items: center; gap: 10px; }
   .team-setup + .team-setup { margin-top: 10px; }
   .team-name {
     flex: 1 1 auto;
     min-width: 0;
     font: inherit;
-    /* 16 px : sous cette taille, iOS zoome sur le champ touché. */
     font-size: 16px;
     min-height: 44px;
     font-weight: 600;
@@ -466,9 +418,6 @@
     cursor: pointer;
   }
   .swatch.on { border-color: var(--text); }
-  /* La pastille mesure 30 px pour tenir à côté du champ, mais sa zone tactile
-     est étendue à 36 x 44 px — le pas entre deux pastilles, et la hauteur
-     minimale confortable au pouce. */
   .swatch { position: relative; }
   .swatch::after {
     content: "";
@@ -476,9 +425,6 @@
     left: -3px; right: -3px; top: -7px; bottom: -7px;
   }
 
-  /* Dernière pastille : couleur libre. Arc-en-ciel tant qu'elle n'est pas
-     choisie, puis la couleur choisie ; le sélecteur du téléphone s'ouvre
-     par-dessus, le champ lui-même reste invisible. */
   .swatch-libre { display: block; background: conic-gradient(#ce1126, #f5a524, #f2e600, #009b48, #2f5ce0, #8b3fd9, #ce1126); }
   .swatch-libre input {
     position: absolute;
@@ -493,8 +439,6 @@
   .swatch-libre:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
   .couleurs-proches { margin: 10px 0 0; font-size: 14px; color: var(--avertissement); }
 
-  /* Partie proposée depuis Parties ou Mon équipe alors qu'une autre est en
-     cours : le choix se fait dans la page, sans fenêtre. */
   .arrivee {
     background: var(--accent-bg);
     border: 1px solid var(--accent-border);
@@ -512,7 +456,6 @@
   .contexte { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--muted); text-align: center; }
   .contexte[hidden] { display: none; }
 
-  /* --- Tableau de score --- */
   .scoreboard { display: flex; gap: 10px; margin-bottom: 10px; }
   .score-btn {
     flex: 1 1 0;
@@ -527,8 +470,6 @@
     color: var(--text);
   }
   .score-btn:active { transform: scale(0.98); }
-  /* Partie lancée : les deux boutons prennent l'écran, pour viser sans
-     regarder entre deux échanges. */
   .scoreboard.en-jeu .score-btn {
     min-height: clamp(220px, 44vh, 440px);
     display: flex;
@@ -557,7 +498,6 @@
     font-variant-numeric: tabular-nums;
   }
   .score-add { font-size: 14px; font-weight: 700; min-height: 15px; }
-  /* Le score en basque, comme le chante le kantari. */
   .score-eus { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; margin: -2px 0 6px; opacity: 0.8; }
   .scoreboard.en-jeu .score-eus { font-size: 16px; }
   .badge {
@@ -596,7 +536,6 @@
   .pause-btn[hidden] { display: none; }
   .pause-btn:active { opacity: 0.75; }
   .pause-btn.on { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
-  /* En pause, les scores s'estompent : un toucher reprend la partie. */
   .scoreboard.en-pause .score-btn { opacity: 0.6; }
 
   .actions { display: flex; gap: 8px; }
@@ -619,7 +558,6 @@
   .action-btn.partager[hidden] { display: none; }
   .partage-info { margin: 6px 0 0; min-height: 15px; text-align: center; font-size: 14px; color: var(--muted); }
 
-  /* --- Fin de partie --- */
   .fin {
     border: 2px solid;
     border-radius: 16px;
@@ -635,7 +573,6 @@
   .fin .action-btn.partager:active { opacity: 0.85; }
   .fin .action-btn.danger { width: 100%; margin-top: 8px; }
 
-  /* --- Graphe, repliable comme les réglages --- */
   .chart-box { padding: 0; margin-top: 10px; }
   .chart-box > summary {
     display: flex;
@@ -717,9 +654,6 @@
   }
   .fab-btn:active { opacity: 0.85; }
 
-  /* --- Plein écran, à la demande : rien que les deux scores. Le bouton
-     « Quitter » reste toujours en haut à gauche, Échap et le bouton Retour
-     du téléphone referment aussi. --- */
   .actions .action-btn.fs-btn { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; }
   .fs {
     --fs-bg: #f4f5f7;
@@ -745,8 +679,6 @@
     --fs-text: #f4f5f7;
     --fs-muted: #9b9b9b;
     --fs-border: #313131;
-    /* Palette sombre de la page, mêmes valeurs : le plein écran sombre l'est
-       aussi sur un téléphone réglé en clair. */
     --bg: #181818;
     --card-bg: #1f1f1f;
     --text: #ebebeb;
@@ -786,8 +718,6 @@
   .fs-bar button.icone { width: 40px; padding: 0; justify-content: center; flex: 0 0 auto; }
   .fs-bar button.icone.on { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
   .fs-bar button[disabled] { opacity: 0.4; cursor: default; }
-  /* Au centre de la barre : le temps de jeu qui s'écoule, et sous lui le
-     score visé. */
   .fs-centre { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
   .fs-temps { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
   .fs-temps[hidden] { display: none; }
@@ -816,7 +746,6 @@
   .fs .fin .fin-score { color: var(--fs-text); }
   .fs .fin .fin-details { color: var(--fs-muted); }
   .fs .fin .action-btn.danger { background: var(--fs-surface); border-color: var(--fs-border); }
-  /* En paysage, l'encart de fin se glisse à côté des scores. */
   @media (orientation: landscape) {
     .fs-slot { flex-direction: row; }
     .fs .fin { flex: 0 0 300px; align-self: center; }
@@ -903,7 +832,7 @@
   <footer>
     <p><a href="https://github.com/loupig/trinquet-paris-creneaux/issues" target="_blank" rel="noopener">Signaler un problème / suggestion</a></p>
     <p>Développé par <a href="https://github.com/loupig" target="_blank" rel="noopener">pilou</a></p>
-    <p>Version 2026.11.23</p>
+    <p>Version 2026.12.27</p>
   </footer>
 </main>
 
@@ -939,18 +868,6 @@
 
   var STORAGE_KEY = "lidfpb_compteur_v1";
 
-  // Les couleurs de l'ikurriña (rouge, vert, blanc), plus le noir. Seuls le
-  // rouge et le vert sont proposés en pastilles, avec le sélecteur libre ; le
-  // blanc et le noir restent connus pour les parties enregistrées avec eux,
-  // et pour qui les reprend au sélecteur.
-  //
-  // "fill" sert au fond (pastille, teinte de la carte) et "trait" à tout ce
-  // qui doit rester lisible sur blanc : bordure, texte, courbe. Les deux ne
-  // coïncident pas pour le blanc, invisible sur fond blanc, ni pour le vert
-  // de l'ikurriña, trop clair pour du texte de 12 px.
-  //
-  // "sombre" remplace "trait" en plein écran sombre : sur fond noir, le noir
-  // disparaîtrait et le rouge et le vert foncés manqueraient d'éclat.
   var PALETTE = [
     { nom: "Rouge", fill: "#CE1126", trait: "#CE1126", sombre: "#ff4d5e" },
     { nom: "Vert",  fill: "#009B48", trait: "#00713a", sombre: "#2fd17a" },
@@ -965,9 +882,6 @@
     return couleurLibre(fill);
   }
 
-  // Couleur libre, choisie au sélecteur : ses variantes "trait" et "sombre"
-  // sont calculées pour rester lisibles, en la foncant sur fond blanc et en
-  // l'éclaircissant sur fond noir jusqu'à un contraste suffisant.
   function rvb(hex) {
     var h = hex.replace("#", "");
     return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
@@ -1004,25 +918,17 @@
   }
   var HEX = /^#[0-9a-f]{6}$/;
 
-  // Deux couleurs trop voisines rendent le graphe illisible : on le signale
-  // sans l'interdire, la couleur libre étant un choix assumé.
   function couleursProches(a, b) {
     var x = rvb(a), y = rvb(b);
     return Math.sqrt(Math.pow(x[0] - y[0], 2) + Math.pow(x[1] - y[1], 2) + Math.pow(x[2] - y[2], 2)) < 90;
   }
   function trait(fill) { return sombreActif() ? entree(fill).sombre : entree(fill).trait; }
 
-  // Teinte de fond très légère, tirée de la couleur de l'équipe. Le blanc ne
-  // produit rien de visible, ce qui est cohérent : c'est l'équipe en blanc.
   function teinte(fill) {
     var h = fill.replace("#", "");
     return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + (sombreActif() ? "0.16" : "0.08") + ")";
   }
 
-  // Tout l'état tient dans la liste ordonnée des points marqués — l'équipe qui
-  // l'emporte (t) et l'instant où il est tombé (at) : les scores, les durées
-  // d'échange, le graphe et l'annulation en découlent, il n'y a donc jamais
-  // deux sources de vérité à resynchroniser.
   var state = {
     teams: [
       { name: "Équipe 1", color: PALETTE[0].fill },
@@ -1032,21 +938,14 @@
     mode: "scores",
     cible: 40,
     graphe: true,
-    // Thème du plein écran : null suit le réglage du téléphone.
     sombre: null,
-    // Pause en cours (instant de début) et pauses terminées [début, fin] :
-    // retirées des durées de jeu et d'échange.
     pause: null,
     pauses: [],
-    // Partie de championnat comptée (« Série 1 · Poule 2 »), quand le
-    // compteur a été ouvert depuis Parties ou Mon équipe.
     info: ""
   };
 
   var pleinEcran = false;
   var sombreSysteme = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-  // Thème de la page : celui choisi sur le site s'il y en a un (script de
-  // l'en-tête, attribut data-theme), sinon celui du téléphone.
   function systemeSombre() {
     var choisi = document.documentElement.getAttribute("data-theme");
     return choisi ? choisi === "dark" : !!(sombreSysteme && sombreSysteme.matches);
@@ -1055,15 +954,9 @@
     if (state.sombre !== null) return state.sombre;
     return systemeSombre();
   }
-  // Le fond réellement affiché : celui du plein écran (son bouton, ou à
-  // défaut le thème de la page), sinon celui de la page.
   function sombreActif() { return pleinEcran ? sombre() : systemeSombre(); }
-  // Texte posé sur la couleur d'une équipe : en sombre, les couleurs sont
-  // claires, le texte passe au noir.
   function surCouleur() { return sombreActif() ? "#000000" : "#ffffff"; }
 
-  // Score à atteindre. Une partie de championnat se joue en 40 ; « Libre »
-  // (0) compte sans fin, pour l'entraînement.
   var CIBLES = [30, 35, 40, 0];
 
   function load() {
@@ -1077,8 +970,6 @@
         });
       }
       if (Array.isArray(saved.points)) {
-        // Les parties enregistrées avant l'horodatage stockaient un simple
-        // 0 ou 1 : on les relit sans durée plutôt que de les perdre.
         state.points = saved.points.map(function (p) {
           if (p === 0 || p === 1) return { t: p, at: null };
           if (p && (p.t === 0 || p.t === 1)) return { t: p.t, at: typeof p.at === "number" ? p.at : null };
@@ -1086,7 +977,6 @@
         }).filter(Boolean);
       }
       if (["scores", "ecart", "echanges"].indexOf(saved.mode) !== -1) state.mode = saved.mode;
-      // Une partie enregistrée avant le score à atteindre se relit en 40.
       if (CIBLES.indexOf(saved.cible) !== -1) state.cible = saved.cible;
       if (saved.graphe === false) state.graphe = false;
       if (saved.sombre === true || saved.sombre === false) state.sombre = saved.sombre;
@@ -1097,11 +987,11 @@
           return Array.isArray(p) && typeof p[0] === "number" && typeof p[1] === "number" && p[1] >= p[0];
         });
       }
-    } catch (e) { /* stockage indisponible ou entrée corrompue : on repart à zéro */ }
+    } catch (e) { }
   }
 
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* quota ou stockage désactivé : pas bloquant */ }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { }
   }
 
   function scores() {
@@ -1110,9 +1000,6 @@
     return s;
   }
 
-  // Durée de l'échange qui a mené à chaque point, en secondes. Le premier
-  // point n'en a pas : on ne sait pas quand la partie a commencé. Une partie
-  // relue depuis une version antérieure à l'horodatage n'en a aucune.
   function durees() {
     var d = [];
     for (var i = 1; i < state.points.length; i++) {
@@ -1122,7 +1009,6 @@
     return d;
   }
 
-  // Temps écoulé entre deux instants, pauses retirées, en millisecondes.
   function tempsJeu(a, b) {
     var t = b - a;
     var toutes = state.pause ? state.pauses.concat([[state.pause, Date.now()]]) : state.pauses;
@@ -1130,8 +1016,6 @@
     return Math.max(0, t);
   }
 
-  // Les nombres en basque, comme le kantari chante le score. Le basque compte
-  // par vingtaines : 37 se dit « vingt et dix-sept », hogeita hamazazpi.
   var EUS_UNITES = ["zero", "bat", "bi", "hiru", "lau", "bost", "sei", "zazpi", "zortzi", "bederatzi",
     "hamar", "hamaika", "hamabi", "hamahiru", "hamalau", "hamabost", "hamasei", "hamazazpi", "hemezortzi", "hemeretzi"];
   var EUS_VINGTAINES = ["", "hogei", "berrogei", "hirurogei", "laurogei"];
@@ -1148,9 +1032,6 @@
 
   function nomEquipe(i) { return state.teams[i].name || "Équipe " + (i + 1); }
 
-  // L'équipe qui a atteint la première le score à atteindre, ou null. Tiré
-  // des points comme tout le reste : annuler le point gagnant relance la
-  // partie sans rien d'autre à défaire.
   function vainqueur() {
     if (!state.cible) return null;
     var s = [0, 0];
@@ -1161,7 +1042,6 @@
     return null;
   }
 
-  // Durée de jeu, du premier au dernier point, en secondes (ou null).
   function dureePartie() {
     var n = state.points.length;
     if (n < 2) return null;
@@ -1169,8 +1049,6 @@
     return (a && b && b > a) ? Math.round(tempsJeu(a, b) / 1000) : null;
   }
 
-  // Les faits marquants du déroulé, communs au résumé du graphe, à la fin de
-  // partie et au message partagé.
   function faits() {
     var e = 0, ecart = [0];
     state.points.forEach(function (p) { e += p.t === 0 ? 1 : -1; ecart.push(e); });
@@ -1204,17 +1082,12 @@
     return e;
   }
 
-  // Les nœuds SVG exigent createElementNS : un createElement("svg") produit un
-  // élément HTML inconnu, qui ne s'affiche pas.
   function svg(tag, attrs) {
     var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
     for (var k in attrs) e.setAttribute(k, attrs[k]);
     return e;
   }
 
-  // ---------------------------------------------------------------
-  // Réglages des équipes
-  // ---------------------------------------------------------------
   function renderSetup() {
     var box = document.getElementById("setup");
     box.innerHTML = "";
@@ -1222,9 +1095,6 @@
     state.teams.forEach(function (team, i) {
       var ligne = el("div", { class: "team-setup" });
 
-      // iOS déclenche sa barre AutoFill (adresses, cartes, mots de passe) sur
-      // les champs qu'il croit reconnaître — un libellé contenant "nom" suffit.
-      // D'où l'étiquette neutre et les attributs ci-dessous.
       var champ = el("input", {
         class: "team-name", type: "text", value: team.name, maxlength: "24",
         autocomplete: "off", autocorrect: "off", autocapitalize: "words",
@@ -1250,8 +1120,6 @@
           "aria-label": couleur.nom
         });
         b.addEventListener("click", function () {
-          // Deux équipes de la même couleur rendraient le graphe illisible :
-          // l'autre équipe récupère la couleur libérée.
           var autre = state.teams[1 - i];
           if (autre.color === couleur.fill) autre.color = team.color;
           team.color = couleur.fill;
@@ -1261,7 +1129,6 @@
         pastilles.appendChild(b);
       });
 
-      // Couleur libre, en dernier choix.
       var libre = PROPOSEES.every(function (c) { return c.fill !== team.color; });
       var etiquette = el("label", {
         class: "swatch swatch-libre" + (libre ? " on" : ""),
@@ -1273,8 +1140,6 @@
         value: libre ? team.color : "#2f5ce0",
         "aria-label": "Autre couleur pour l'équipe " + (i + 1)
       });
-      // Pendant qu'on fait glisser dans le sélecteur, seul le score suit :
-      // redessiner les réglages refermerait le sélecteur.
       selecteur.addEventListener("input", function () {
         team.color = selecteur.value.toLowerCase();
         etiquette.style.background = team.color;
@@ -1299,8 +1164,6 @@
       box.appendChild(el("p", { class: "couleurs-proches", text: "Couleurs très proches : le score et le graphe seront difficiles à distinguer." }));
     }
 
-    // Score à atteindre : un score déjà dépassé n'est pas proposé en cours
-    // de partie, il désignerait un vainqueur après coup.
     var cibles = document.getElementById("cibles");
     cibles.querySelectorAll("button").forEach(function (b) { b.remove(); });
     var max = Math.max.apply(null, scores());
@@ -1326,9 +1189,6 @@
       nomEquipe(0) + " contre " + nomEquipe(1) + " · " + (state.cible ? "en " + state.cible : "sans limite");
   }
 
-  // ---------------------------------------------------------------
-  // Tableau de score
-  // ---------------------------------------------------------------
   function renderScoreboard() {
     var box = document.getElementById("scoreboard");
     box.innerHTML = "";
@@ -1351,10 +1211,8 @@
       b.appendChild(el("div", { class: "score-value", style: "color:" + couleur, text: String(s[i]) }));
       b.appendChild(el("div", { class: "score-eus", style: "color:" + couleur, lang: "eu", text: euskaraz(s[i]) }));
 
-      // Sous le score : ce qu'il reste à faire, puis la dernière pelote.
       var sous = el("div", { class: "score-add", style: "color:" + couleur });
       if (gagnant === i) sous.appendChild(el("span", { class: "badge", style: "background:" + couleur + ";color:" + surCouleur(), text: "Victoire" }));
-      // À un point du but : « Azkena », la dernière pelote en basque.
       else if (gagnant === null && state.cible && s[i] === state.cible - 1) sous.appendChild(el("span", { class: "badge", style: "background:" + couleur + ";color:" + surCouleur(), lang: "eu", title: "Dernière pelote", text: "Azkena" }));
       else if (gagnant === null && state.cible) sous.textContent = "encore " + (state.cible - s[i]);
       else if (gagnant === null) sous.textContent = "+1";
@@ -1364,13 +1222,11 @@
       b.addEventListener("click", function () {
         if (vainqueur() !== null) return;
         var premier = state.points.length === 0;
-        // Un point marqué pendant une pause la termine.
         finirPause();
         state.points.push({ t: i, at: Date.now() });
         save();
         var fini = vainqueur() !== null;
-        // Un toucher sans regarder l'écran : la vibration confirme (Android).
-        try { if (navigator.vibrate) navigator.vibrate(fini ? [80, 60, 80, 60, 200] : 15); } catch (e) { /* refusé */ }
+        try { if (navigator.vibrate) navigator.vibrate(fini ? [80, 60, 80, 60, 200] : 15); } catch (e) { }
         if (premier) document.getElementById("setupBox").open = false;
         renderAll();
         var touche = document.querySelectorAll("#scoreboard .score-btn")[i];
@@ -1381,9 +1237,6 @@
     });
   }
 
-  // ---------------------------------------------------------------
-  // Fin de partie et partage
-  // ---------------------------------------------------------------
   function renderFin() {
     var box = document.getElementById("fin");
     var gagnant = vainqueur();
@@ -1446,22 +1299,19 @@
       document.body.appendChild(zone);
       zone.select();
       var ok = false;
-      try { ok = document.execCommand("copy"); } catch (e) { /* refusé */ }
+      try { ok = document.execCommand("copy"); } catch (e) { }
       zone.remove();
       if (ok) resolve(); else reject(new Error("copie impossible"));
     });
   }
 
-  // Sur téléphone, la feuille de partage du système (WhatsApp, SMS…) ; sans
-  // elle, le texte est copié pour être collé. Seul envoi de la page, et
-  // seulement quand le visiteur le demande.
   function partager() {
     var texte = textePartage();
     var info = document.getElementById("partageInfo");
     info.textContent = "";
     if (navigator.share) {
       navigator.share({ text: texte }).catch(function (e) {
-        if (e && e.name === "AbortError") return;   // partage annulé
+        if (e && e.name === "AbortError") return;
         copier(texte).then(function () { info.textContent = "Score copié"; });
       });
       return;
@@ -1470,20 +1320,10 @@
                        function () { info.textContent = "Copie impossible sur ce navigateur"; });
   }
 
-  // ---------------------------------------------------------------
-  // Affiche du résultat : une image à poster dans le groupe WhatsApp
-  // ---------------------------------------------------------------
-  // En fin de partie, le résultat part avec une image en portrait (4:5, le
-  // format qu'une discussion WhatsApp affiche en grand) : vainqueur, score,
-  // graphe des scores et deux lignes pour le lire. Toujours en clair, quel
-  // que soit le thème du téléphone : l'image est regardée par d'autres, sur
-  // d'autres écrans. Elle est dessinée et encodée d'un trait, sans attente,
-  // pour que la feuille de partage s'ouvre encore dans le geste du toucher.
   var AFFICHE = { w: 1080, h: 1350, marge: 72, fond: "#f4f5f7", carte: "#ffffff", texte: "#1a1a2e", gris: "#767986", bord: "#e6e7eb" };
 
   function police(taille, graisse) { return (graisse || 500) + " " + taille + "px Manrope, system-ui, sans-serif"; }
 
-  // Découpe un texte en lignes tenant dans la largeur donnée.
   function lignesDe(ctx, texte, largeur) {
     var lignes = [], ligne = "";
     texte.split(" ").forEach(function (mot) {
@@ -1495,7 +1335,6 @@
     return lignes;
   }
 
-  // Raccourcit un nom trop long pour sa place, avec une ellipse.
   function tenir(ctx, texte, largeur) {
     if (ctx.measureText(texte).width <= largeur) return texte;
     while (texte.length > 1 && ctx.measureText(texte + "…").width > largeur) texte = texte.slice(0, -1);
@@ -1512,7 +1351,6 @@
 
     ctx.fillStyle = A.fond;
     ctx.fillRect(0, 0, A.w, A.h);
-    // Liseré aux couleurs des deux équipes, en haut de l'affiche.
     ctx.fillStyle = couleurs[0]; ctx.fillRect(0, 0, A.w / 2, 14);
     ctx.fillStyle = couleurs[1]; ctx.fillRect(A.w / 2, 0, A.w / 2, 14);
 
@@ -1523,14 +1361,12 @@
     ctx.fillText(tenir(ctx, ["Trinquet · Pala gomme pleine"].concat(state.info ? [state.info] : []).join(" · "), L), m, y);
 
     y += 72;
-    // Le titre rétrécit pour tenir sur une ligne, sans descendre sous 42 px.
     var titre = "Victoire de " + nomEquipe(gagnant), taille = 60;
     ctx.font = police(taille, 800);
     while (taille > 42 && ctx.measureText(titre).width > L) { taille -= 2; ctx.font = police(taille, 800); }
     ctx.fillStyle = couleurs[gagnant];
     ctx.fillText(tenir(ctx, titre, L), m, y);
 
-    // Les deux équipes, l'une sous l'autre : pastille, nom, score.
     y += 28;
     [0, 1].forEach(function (i) {
       var haut = 104, milieu = y + haut / 2;
@@ -1565,7 +1401,6 @@
     y += 30;
     lignesDe(ctx, details.join(" · "), L).forEach(function (l) { ctx.fillText(l, m, y); y += 42; });
 
-    // Le texte du bas est mesuré d'abord : le graphe prend la place qui reste.
     var bas = A.h - 64;
     var lecture = "Chaque courbe suit le score d'une équipe, point après point. La bande grise entre les deux, c'est l'écart : plus elle s'élargit, plus une équipe s'est détachée." +
       (f.egalites ? " Chaque étoile marque un retour à égalité." : "");
@@ -1580,7 +1415,6 @@
     var piedY = bas;
     var texteY = piedY - 56 - hauteurTexte;
 
-    // Le graphe des scores, comme dans la page, en plus épais.
     var cadre = { x: m, y: y - 6, w: L, h: texteY - 28 - (y - 6) };
     ctx.fillStyle = A.carte;
     ctx.beginPath();
@@ -1639,8 +1473,6 @@
     var pas = Math.ceil(egalites.length / MAX_ETOILES);
     egalites.filter(function (_, j) { return j % pas === 0; }).forEach(function (i) { etoileEn(px(i), py(serieA[i])); });
 
-    // Légende en haut du graphe : un trait par équipe, puis l'étoile. Des
-    // noms au bout des courbes se chevaucheraient dans une fin serrée.
     var lx = cadre.x + 36, ly = cadre.y + 52;
     ctx.font = police(28, 700);
     ctx.textBaseline = "middle";
@@ -1660,7 +1492,6 @@
     }
     ctx.textBaseline = "alphabetic";
 
-    // Comment lire le graphe, puis le fait marquant.
     y = texteY + 30;
     ctx.font = police(30, 800);
     ctx.fillStyle = A.texte;
@@ -1680,9 +1511,6 @@
     return toile;
   }
 
-  // L'affiche en fichier PNG, encodée sans attente (toDataURL est synchrone,
-  // toBlob ne l'est pas) : Safari n'ouvre la feuille de partage que dans le
-  // geste qui l'a demandée.
   function fichierAffiche() {
     var url = dessinerAffiche().toDataURL("image/png");
     var binaire = atob(url.split(",")[1]);
@@ -1700,18 +1528,12 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
   }
 
-  // Partie finie : l'affiche et le message, quand le téléphone sait partager
-  // une image ; le message seul quand il ne partage que du texte. Sans
-  // feuille de partage, ordinateur surtout, le message est copié et l'affiche
-  // téléchargée, pour WhatsApp Web, comme le partage de l'accueil.
   function partagerResultat() {
     var fichier = null;
-    try { fichier = fichierAffiche(); } catch (e) { /* dessin ou encodage impossible : le texte suffit */ }
+    try { fichier = fichierAffiche(); } catch (e) { }
     var texte = textePartage();
     var info = document.getElementById("partageInfo");
     info.textContent = "";
-    // Texte copié, affiche téléchargée : sans feuille de partage, ou quand
-    // elle refuse l'envoi autrement que par une annulation.
     function aDefaut() {
       if (fichier) telecharger(fichier);
       copier(texte).then(function () { info.textContent = fichier ? "Score copié, affiche téléchargée" : "Score copié, à coller"; },
@@ -1721,27 +1543,17 @@
     var donnees = { text: texte };
     var avecImage = !!(fichier && navigator.canShare && navigator.canShare({ files: [fichier] }));
     if (avecImage) donnees.files = [fichier];
-    // Le partage part d'abord, dans le geste même (Safari l'exige).
     var echec = false;
     navigator.share(donnees).catch(function (e) {
-      if (e && e.name === "AbortError") return;   // partage annulé
+      if (e && e.name === "AbortError") return;
       echec = true;
       aDefaut();
     });
-    // Certaines applis, WhatsApp sur iPhone notamment, ne gardent que l'image
-    // et laissent le texte : il est copié aussi, à coller si besoin. Si le
-    // partage a échoué entre-temps, le message du repli reste affiché.
     if (avecImage) copier(texte).then(function () {
       if (!echec) info.textContent = "Message copié aussi, à coller si besoin";
-    }, function () { /* pas bloquant */ });
+    }, function () { });
   }
 
-  // ---------------------------------------------------------------
-  // Écran gardé allumé pendant la partie
-  // ---------------------------------------------------------------
-  // Entre deux points, le téléphone posé se mettrait en veille. Le verrou
-  // n'est tenu que pendant une partie en cours, et le système le relâche de
-  // lui-même quand la page passe en arrière-plan : on le reprend au retour.
   var verrou = null, demandeEnCours = false;
   function majVeille() {
     if (!("wakeLock" in navigator)) return;
@@ -1753,7 +1565,7 @@
         verrou = v;
         v.addEventListener("release", function () { verrou = null; majChrono(); });
         majChrono();
-      }, function () { demandeEnCours = false; /* refusé : pas bloquant */ });
+      }, function () { demandeEnCours = false; });
     } else if (!enJeu && verrou) {
       verrou.release().catch(function () {});
       verrou = null;
@@ -1761,12 +1573,8 @@
   }
   document.addEventListener("visibilitychange", majVeille);
 
-  // Rafraîchi chaque seconde tant qu'une partie est en cours : le temps depuis
-  // le dernier point est la seule valeur qui bouge sans qu'on touche à l'écran.
   var chronoTimer = null;
 
-  // Le temps de jeu en horloge (m:ss, ou h:mm:ss), pour le plein écran : il
-  // part du premier point, s'arrête pendant une pause et au point gagnant.
   function horloge(sec) {
     var h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, r = sec % 60;
     return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(r).padStart(2, "0");
@@ -1812,7 +1620,6 @@
     document.getElementById("resetBtn").hidden = vide;
   }
 
-  // Étoile à 5 branches centrée en (cx, cy), en unités du viewBox.
   function etoile(cx, cy, r) {
     var pts = [];
     for (var i = 0; i < 10; i++) {
@@ -1823,16 +1630,6 @@
     return pts.join(" ");
   }
 
-  // ---------------------------------------------------------------
-  // Graphe
-  // ---------------------------------------------------------------
-  // Deux lectures du même déroulé :
-  //  - "scores" : une courbe par équipe. Les deux scores s'additionnant
-  //    toujours au nombre de points joués, les courbes sont symétriques et la
-  //    bande qui les sépare vaut le double de l'écart — bande fine, ça s'est
-  //    resserré ; bande large, ça s'est décroché.
-  //  - "ecart" : la différence seule, autour de zéro. Chaque passage par zéro
-  //    est un changement de leader.
   var CH = { w: 320, h: 150, gauche: 36, droite: 8, haut: 10, bas: 20 };
   var MAX_ETOILES = 12;
 
@@ -1848,7 +1645,6 @@
       return;
     }
 
-    // Séries cumulées, en partant de 0-0 avant le premier échange.
     var serieA = [0], serieB = [0], ecart = [0];
     var a = 0, b = 0;
     state.points.forEach(function (p) {
@@ -1871,18 +1667,11 @@
     var d = durees();
     var dConnues = d.filter(function (v) { return v != null; });
 
-    // Le mode Échanges n'a de sens qu'avec des horodatages : une partie relue
-    // d'avant cette version, ou dont on vient d'annuler tous les points sauf
-    // un, n'en a aucun.
     if (state.mode === "echanges" && dConnues.length === 0) {
       box.appendChild(el("div", { class: "chart-empty", text: "Pas encore de durée d'échange mesurée : il en faut au moins deux points." }));
       return;
     }
 
-    // Une partie comporte des pauses entre les jeux : cadrer sur la plus
-    // longue durée écraserait tous les vrais échanges au ras de l'axe. On
-    // plafonne un peu au-dessus du 90e centile, les rares barres au-dessus
-    // touchent le haut et sont comptées dans le résumé.
     var trie = dConnues.slice().sort(function (x, y) { return x - y; });
     var centile = function (q) { return trie.length ? trie[Math.min(trie.length - 1, Math.floor(trie.length * q))] : 0; };
     var plafond = Math.max(5, Math.ceil(centile(0.9) * 1.2));
@@ -1896,7 +1685,6 @@
     }
     var py = function (v) { return y1 - ((v - minY) / (maxY - minY)) * (y1 - y0); };
 
-    // Graduations Y : bornes, plus le zéro en mode écart.
     var ticks = state.mode === "ecart" ? [minY, 0, maxY] : [0, maxY];
     ticks.forEach(function (v) {
       var t = svg("text", { x: x0 - 4, y: py(v) + 3, "text-anchor": "end" });
@@ -1912,8 +1700,6 @@
     };
 
     if (state.mode === "echanges") {
-      // Une barre par échange, à la couleur de l'équipe qui a pris le point :
-      // les barres hautes sont les points longuement disputés.
       var largeur = Math.max(1, (x1 - x0) / Math.max(1, d.length) - 1);
       d.forEach(function (v, i) {
         if (v == null) return;
@@ -1924,7 +1710,6 @@
         }));
       });
     } else if (state.mode === "scores") {
-      // Bande d'écart : contour de A à l'aller, de B au retour.
       var contour = serieA.map(function (v, i) { return px(i) + "," + py(v); })
         .concat(serieB.map(function (v, i) { return px(i) + "," + py(v); }).reverse()).join(" ");
       s.appendChild(svg("polygon", { points: contour, fill: "var(--text)", "fill-opacity": "0.09" }));
@@ -1937,19 +1722,8 @@
         }));
       });
 
-      // Une étoile à chaque retour à égalité, tracée après les courbes pour
-      // rester au-dessus. Le 0-0 de départ n'en est pas une.
-      //
-      // Sur une partie très disputée les égalités se suivent de près : à taille
-      // fixe les étoiles fusionneraient en pointillé et masqueraient les
-      // courbes. Le rayon suit donc leur densité, et deux étoiles trop proches
-      // ne sont pas toutes deux tracées. Le compte exact reste dans le résumé.
       var indicesEgalite = [];
       serieA.forEach(function (v, i) { if (i > 0 && v === serieB[i]) indicesEgalite.push(i); });
-      // Au-delà d'une douzaine, les étoiles redessineraient la diagonale et
-      // masqueraient les courbes : on n'en garde qu'une sur N, régulièrement
-      // réparties. Chaque étoile tracée reste une vraie égalité, et le compte
-      // exact figure dans le résumé sous le graphe.
       var pas = Math.ceil(indicesEgalite.length / MAX_ETOILES);
       etoilesOmises = pas > 1;
       indicesEgalite.filter(function (_, k) { return k % pas === 0; }).forEach(function (i) {
@@ -1960,8 +1734,6 @@
       });
     } else {
       s.appendChild(svg("line", { class: "zero", x1: x0, y1: py(0), x2: x1, y2: py(0) }));
-      // Une seule courbe, mais coloriée par segment : elle prend la couleur de
-      // l'équipe qui mène à ce moment-là.
       for (var i = 1; i < ecart.length; i++) {
         var meneur = ecart[i] > 0 ? 0 : (ecart[i] < 0 ? 1 : (ecart[i - 1] > 0 ? 0 : 1));
         s.appendChild(svg("line", {
@@ -1972,7 +1744,6 @@
       }
     }
 
-    // Graduations X : début, fin, et le point médian s'il y a la place.
     var repX = n >= 6 ? [0, Math.round(n / 2), n] : [0, n];
     repX.forEach(function (i) {
       var t = svg("text", { x: px(i), y: CH.h - 6, "text-anchor": i === 0 ? "start" : (i === n ? "end" : "middle") });
@@ -1982,7 +1753,6 @@
 
     box.appendChild(s);
 
-    // Légende, avec le fait marquant : le plus gros écart et où il s'est produit.
     state.teams.forEach(function (team, i) {
       var nom = team.name || "Équipe " + (i + 1);
       var sp = el("span");
@@ -1994,8 +1764,6 @@
       legende.appendChild(sp);
     });
     if (state.mode === "echanges") {
-      // Médiane plutôt que moyenne : une seule pause entre deux jeux suffirait
-      // à fausser une moyenne, pas la médiane.
       var plusLong = Math.max.apply(null, dConnues);
       var iLong = d.indexOf(plusLong) + 1;
       var horsEchelle = dConnues.filter(function (v) { return v > plafond; }).length;
@@ -2030,14 +1798,6 @@
     legende.appendChild(el("span", { text: resume }));
   }
 
-  // ---------------------------------------------------------------
-  // Confettis du point gagnant
-  // ---------------------------------------------------------------
-  // Une gerbe partie du bouton de l'équipe gagnante, aux couleurs de
-  // l'équipe et de l'ikurriña, sur une toile posée par-dessus tout (plein
-  // écran compris) qui laisse passer les touchers et s'efface d'elle-même.
-  // Seulement au point gagnant, jamais en rechargeant une partie finie, et
-  // pas du tout si le téléphone demande moins d'animations.
   function confettis(depuis) {
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var ancienne = document.getElementById("confettis");
@@ -2076,7 +1836,6 @@
       }
     }
     gerbe(ox, oy, 120, Math.PI * 0.9);
-    // Une seconde volée, depuis les deux coins du bas.
     setTimeout(function () {
       gerbe(0, H, 40, Math.PI * 0.5);
       gerbe(L, H, 40, Math.PI * 0.5);
@@ -2103,7 +1862,6 @@
         ctx.rotate(m.rot);
         ctx.fillStyle = m.couleur;
         if (m.rond) { ctx.beginPath(); ctx.arc(0, 0, m.h / 1.4, 0, Math.PI * 2); ctx.fill(); }
-        // Le cosinus aplatit le rectangle : le confetti a l'air de tourner sur lui-même.
         else ctx.fillRect(-m.l / 2, -m.h / 2 * Math.abs(Math.cos(m.phase + ecoule / 140)), m.l, m.h * Math.abs(Math.cos(m.phase + ecoule / 140)) + 0.5);
         ctx.restore();
       });
@@ -2113,12 +1871,6 @@
     requestAnimationFrame(image);
   }
 
-  // ---------------------------------------------------------------
-  // Pause entre deux jeux
-  // ---------------------------------------------------------------
-  // La pause ne touche pas aux points : elle est retirée des durées de jeu
-  // et d'échange, pour que le graphe des échanges et la durée de la partie
-  // ne comptent pas le temps passé à boire un coup.
   var ICONE_PAUSE = '<svg viewBox="0 0 256 256" fill="currentColor" width="15" height="15" aria-hidden="true"><path d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"/></svg>';
   var ICONE_REPRISE = '<svg viewBox="0 0 256 256" fill="currentColor" width="15" height="15" aria-hidden="true"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>';
 
@@ -2161,18 +1913,7 @@
     document.getElementById("chartResume").textContent = morceaux.join(" · ");
   }
 
-  // ---------------------------------------------------------------
-  // Plein écran
-  // ---------------------------------------------------------------
-  // Le tableau de score et l'encart de fin sont déplacés tels quels dans le
-  // calque plein écran, puis remis à leur place : un seul rendu, une seule
-  // source de vérité. Le calque s'appuie sur l'API plein écran quand le
-  // navigateur l'offre (Android), et reste un calque dans la page sinon
-  // (iPhone). Une entrée d'historique fait que le bouton Retour le referme
-  // au lieu de quitter la page.
   var fsSysteme = false;
-  // Deux balises theme-color, une par thème du téléphone : le plein écran
-  // réécrit celle qui s'applique, et les rend toutes en sortant.
   function metaThemeActive() {
     var metas = document.querySelectorAll('meta[name="theme-color"]');
     for (var i = 0; i < metas.length; i++) {
@@ -2211,10 +1952,10 @@
     slot.appendChild(document.getElementById("fin"));
     document.getElementById("fs").hidden = false;
     document.body.style.overflow = "hidden";
-    try { history.pushState({ pleinEcran: true }, ""); } catch (e) { /* pas d'historique : Quitter suffit */ }
+    try { history.pushState({ pleinEcran: true }, ""); } catch (e) { }
     var racine = document.documentElement;
     if (racine.requestFullscreen) {
-      racine.requestFullscreen({ navigationUI: "hide" }).then(function () { fsSysteme = true; }, function () { /* refusé : le calque suffit */ });
+      racine.requestFullscreen({ navigationUI: "hide" }).then(function () { fsSysteme = true; }, function () { });
     }
     renderAll();
     document.getElementById("fsQuit").focus();
@@ -2249,17 +1990,14 @@
   });
   window.addEventListener("popstate", function () { fermerPleinEcran(true); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") fermerPleinEcran(false); });
-  // Sortie du plein écran système (geste Retour sur Android) : le calque suit.
   document.addEventListener("fullscreenchange", function () {
     if (!document.fullscreenElement && fsSysteme) { fsSysteme = false; fermerPleinEcran(false); }
   });
 
-  // Le téléphone passe en sombre ou en clair : couleurs d'équipe, graphe et
-  // barre du navigateur suivent, sans recharger la page.
   if (sombreSysteme) {
     if (sombreSysteme.addEventListener) sombreSysteme.addEventListener("change", function () { renderAll(); });
     else if (sombreSysteme.addListener) sombreSysteme.addListener(function () { renderAll(); });
-  }  // Thème choisi sur le site changé (autre onglet, retour arrière) : même effet.
+  }
   document.addEventListener("lidfpb-theme", function () { renderAll(); });
 
 
@@ -2293,8 +2031,6 @@
   function nouvellePartie() {
     if (!state.points.length) return;
     var s = scores();
-    // Une partie de trinquet se joue en 40 points : effacer par erreur après
-    // une heure de jeu n'est pas rattrapable, d'où la confirmation.
     if (!window.confirm("Effacer la partie en cours (" + s[0] + " - " + s[1] + ") ? Les noms et les couleurs sont conservés.")) return;
     state.points = [];
     state.pause = null;
@@ -2307,7 +2043,6 @@
   }
   document.getElementById("resetBtn").addEventListener("click", nouvellePartie);
 
-  // Graphe replié ou ouvert : gardé d'une visite à l'autre.
   document.getElementById("chartBox").addEventListener("toggle", function () {
     state.graphe = this.open;
     save();
@@ -2326,12 +2061,6 @@
 
   load();
 
-  // ---------------------------------------------------------------
-  // Partie ouverte depuis Parties ou Mon équipe
-  // ---------------------------------------------------------------
-  // compteur.html?e1=…&e2=…&cible=40&info=… : les noms arrivent par le lien,
-  // le compteur n'interroge toujours pas l'API de la ligue. « Club (éq. 2) »
-  // devient « Club 2 », pour tenir dans les 24 caractères d'un nom.
   function nomCourt(nom) {
     return String(nom || "").replace(/\s*\(éq\.\s*([^)]+)\)\s*$/, " $1").trim().slice(0, 24);
   }
@@ -2357,12 +2086,10 @@
   }
   var arrivee = lireArrivee();
   if (arrivee) {
-    // Le lien a servi : un rechargement ne doit pas reposer la question.
-    try { history.replaceState(null, "", window.location.pathname); } catch (e) { /* pas bloquant */ }
+    try { history.replaceState(null, "", window.location.pathname); } catch (e) { }
     var memes = arrivee.noms[0] === state.teams[0].name && arrivee.noms[1] === state.teams[1].name;
     if (!state.points.length) adopter(arrivee);
     else if (!memes) {
-      // Une autre partie est en cours : on ne l'efface pas sans le demander.
       var sc = scores();
       var boite = document.getElementById("arrivee");
       boite.appendChild(el("p", { text: "Une partie est en cours : " + nomEquipe(0) + " " + sc[0] + " – " + sc[1] + " " + nomEquipe(1) + ". Compter la nouvelle efface ce score." }));
@@ -2386,8 +2113,6 @@
   document.querySelectorAll("#chartModes .chip").forEach(function (c) {
     c.classList.toggle("on", c.getAttribute("data-mode") === state.mode);
   });
-  // Avant le premier point, les réglages sont ouverts ; partie entamée, ils
-  // restent repliés pour laisser la place au score.
   document.getElementById("setupBox").open = state.points.length === 0;
   document.getElementById("chartBox").open = state.graphe;
   renderAll();
